@@ -7,6 +7,7 @@
 {
   programs.niri = {
     enable = true;
+    useNautilus = false;
 
     # Avoid the deprecated no-argument systemd environment import in the
     # upstream niri-session wrapper. --replace-fail makes upstream drift fail
@@ -19,6 +20,10 @@
             "systemctl --user import-environment PATH XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"
       '';
     });
+  };
+
+  xdg.portal.config.niri = {
+    "org.freedesktop.impl.portal.Print" = "gtk";
   };
 
   systemd.user.extraConfig = ''
@@ -73,6 +78,14 @@
     graphics.enable = true;
     i2c.enable = true;
     bluetooth.enable = true;
+
+    # Xbox controller over Bluetooth: the in-kernel hid-microsoft driver maps
+    # the right stick onto ABS_GAS/ABS_BRAKE, which rest at -32767 instead of 0.
+    # WPILib reads those as RightX/RightY pinned to -1.0, so a swerve drive spins
+    # constantly with the sticks untouched. xpadneo exposes the correct FRC axis
+    # layout (and the expected 10 buttons rather than 15).
+    # Re-pair the controller after enabling so it re-enumerates under this driver.
+    xpadneo.enable = true;
   };
 
   # This machine only uses Bluetooth as an A2DP source (for audio playback).
@@ -95,9 +108,15 @@
 
   systemd.user.services.dms.environment = {
     QS_ICON_THEME = "Papirus";
+    QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
+    QT_QPA_PLATFORMTHEME_QT6 = "xdgdesktopportal";
+    QML_XHR_ALLOW_FILE_READ = "1";
   };
 
   environment.sessionVariables = {
     QS_ICON_THEME = "Papirus";
+    QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
+    QT_QPA_PLATFORMTHEME_QT6 = "xdgdesktopportal";
+    QML_XHR_ALLOW_FILE_READ = "1";
   };
 }
