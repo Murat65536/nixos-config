@@ -13,13 +13,19 @@ MESH_FILE = DATA_DIR / "mesh.json"
 STATE_FILE = DATA_DIR / "state.json"
 WAKE_FILE = DATA_DIR / "wake.json"
 
+VALID_CURVES = {"smooth", "linear", "late", "early", "custom"}
+
 
 @dataclass
 class RuntimeState:
-    brightness: int = 79
-    warmth: int = 1500
+    brightness: int = 100
+    day_kelvin: int = 6500
+    night_kelvin: int = 2000
+    curve: str = "smooth"
+    custom_formula: str = "t"
     morning: str = "07:00"
     kelvin: int | None = None
+    bulb_kelvin: int | None = None
     lights_on: bool = True
     wake_at: datetime | None = None
 
@@ -28,21 +34,50 @@ class RuntimeState:
             "online": online,
             "lights_on": self.lights_on,
             "wake_at": self.wake_at.isoformat() if self.wake_at else None,
-            "kelvin": self.kelvin,
+            "kelvin": self.bulb_kelvin or self.kelvin,
+            "dms_kelvin": self.kelvin,
             "brightness": self.brightness,
+            "day_kelvin": self.day_kelvin,
+            "night_kelvin": self.night_kelvin,
+            "curve": self.curve,
         }
 
 
 def validate_settings(data):
     try:
         brightness = round(float(data["brightness"]))
-        warmth = round(float(data["warmth"]))
+        if "day_kelvin" in data and "night_kelvin" in data:
+            day_kelvin = round(float(data["day_kelvin"]))
+            night_kelvin = round(float(data["night_kelvin"]))
+            curve = str(data.get("curve", data.get("transitionFunction", "smooth")))
+            custom_formula = str(data.get("custom_formula", data.get("customFormula", "t")))
+        elif "dayKelvin" in data and "nightKelvin" in data:
+            day_kelvin = round(float(data["dayKelvin"]))
+            night_kelvin = round(float(data["nightKelvin"]))
+            curve = str(data.get("transitionFunction", data.get("curve", "smooth")))
+            custom_formula = str(data.get("customFormula", data.get("custom_formula", "t")))
+        elif "warmth" in data:
+            warmth = round(float(data["warmth"]))
+            day_kelvin = round(min(max(6500 - warmth, 2000), 6500))
+            night_kelvin = 2000
+            curve = "smooth"
+            custom_formula = "t"
+        else:
+            day_kelvin = 6500
+            night_kelvin = 2000
+            curve = "smooth"
+            custom_formula = "t"
         morning = datetime.strptime(data.get("morning", "07:00"), "%H:%M").strftime("%H:%M")
     except (KeyError, TypeError, ValueError, OverflowError) as error:
-        raise ValueError("brightness, warmth, or morning time is invalid") from error
-    if not 0 <= brightness <= 100 or not -2000 <= warmth <= 2000:
-        raise ValueError("brightness must be 0-100 and warmth must be -2000 to 2000")
-    return brightness, warmth, morning
+        raise ValueError("brightness, day/night kelvin, or morning time is invalid") from error
+
+    if not 0 <= brightness <= 100:
+        raise ValueError("brightness must be 0-100")
+    if not 2000 <= day_kelvin <= 6500 or not 2000 <= night_kelvin <= 6500:
+        raise ValueError("day_kelvin and night_kelvin must be 2000 to 6500")
+    if curve not in VALID_CURVES:
+        raise ValueError(f"curve must be one of {sorted(VALID_CURVES)}")
+    return brightness, day_kelvin, night_kelvin, curve, custom_formula, morning
 
 
 def next_morning(morning, now=None):
@@ -62,12 +97,25 @@ def _parse_datetime(value):
 def load_state():
     try:
         data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        brightness, warmth, morning = validate_settings(data)
+        brightness, day_kelvin, night_kelvin, curve, custom_formula, morning = validate_settings(data)
         kelvin = data.get("kelvin")
         kelvin = round(float(kelvin)) if kelvin is not None else None
+        bulb_kelvin = data.get("bulb_kelvin")
+        bulb_kelvin = round(float(bulb_kelvin)) if bulb_kelvin is not None else None
         wake_at = _parse_datetime(data.get("wake_at"))
         lights_on = bool(data.get("lights_on", not wake_at))
-        return RuntimeState(brightness, warmth, morning, kelvin, lights_on, wake_at)
+        return RuntimeState(
+            brightness,
+            day_kelvin,
+            night_kelvin,
+            curve,
+            custom_formula,
+            morning,
+            kelvin,
+            bulb_kelvin,
+            lights_on,
+            wake_at,
+        )
     except (OSError, json.JSONDecodeError, TypeError, ValueError, OverflowError):
         return RuntimeState()
 

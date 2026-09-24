@@ -47,7 +47,7 @@ let
           --mode=block \
           ${pkgs.curl}/bin/curl -fsS --retry 6 --retry-delay 5 --retry-connrefused \
             -X POST -H 'Content-Type: application/json' \
-            -d '{"action":"wake_if_due"}' http://127.0.0.1:8765/api/power
+            -d '{"action":"wake_if_due"}' http://127.0.0.1:8760/api/power
 
       ${pkgs.systemd}/bin/systemctl is-active --quiet "$unit.timer"
       printf '%s\n' "$wake_at" > "$ack_tmp"

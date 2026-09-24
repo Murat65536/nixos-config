@@ -33,17 +33,31 @@ class RoomLightsTest(unittest.IsolatedAsyncioTestCase):
         return lights, transport
 
     async def test_sync_maps_dms_temperature_and_brightness(self):
-        lights, transport = self.make_lights(RuntimeState(brightness=50, warmth=1000))
+        lights, transport = self.make_lights(
+            RuntimeState(brightness=50, day_kelvin=6500, night_kelvin=2000, curve="linear")
+        )
         with patch.object(bridge, "save_state"):
-            await lights.sync(5000)
+            await lights.sync(6000, dms_high=6000, dms_low=1000)
 
         self.assertEqual(
             [call.args for call in transport.set_temperature.await_args_list],
-            [(100, 45), (201, 45)],
+            [(100, 100), (201, 100)],
         )
         self.assertEqual(
             [call.args for call in transport.set_brightness.await_args_list],
             [(100, 50), (201, 50)],
+        )
+
+    async def test_sync_curve_smooth(self):
+        lights, transport = self.make_lights(
+            RuntimeState(brightness=50, day_kelvin=6500, night_kelvin=2000, curve="smooth")
+        )
+        with patch.object(bridge, "save_state"):
+            await lights.sync(1000, dms_high=6000, dms_low=1000)
+
+        self.assertEqual(
+            [call.args for call in transport.set_temperature.await_args_list],
+            [(100, 1), (201, 1)],
         )
 
     async def test_sync_does_not_turn_scheduled_off_lights_back_on(self):
@@ -145,7 +159,7 @@ class ApiTest(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((await response.json())["online"])
         response = await self.client.post("/api/sync", json={"kelvin": 4200})
         self.assertEqual(response.status, 200)
-        self.lights.sync.assert_awaited_once_with(4200)
+        self.lights.sync.assert_awaited_once_with(4200, dms_high=6000, dms_low=1000)
 
     async def test_unknown_power_action_is_rejected(self):
         response = await self.client.post("/api/power", json={"action": "party"})

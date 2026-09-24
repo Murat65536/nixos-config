@@ -10,9 +10,27 @@ import state
 
 class StateTest(unittest.TestCase):
     def test_settings_validation(self):
-        self.assertEqual(state.validate_settings({"brightness": 72, "warmth": 800}), (72, 800, "07:00"))
+        self.assertEqual(
+            state.validate_settings({
+                "brightness": 72,
+                "day_kelvin": 6500,
+                "night_kelvin": 2200,
+                "curve": "smooth",
+                "custom_formula": "t",
+            }),
+            (72, 6500, 2200, "smooth", "t", "07:00"),
+        )
         with self.assertRaises(ValueError):
-            state.validate_settings({"brightness": 101, "warmth": 0})
+            state.validate_settings({"brightness": 101, "day_kelvin": 6500, "night_kelvin": 2000})
+        with self.assertRaises(ValueError):
+            state.validate_settings({"brightness": 50, "day_kelvin": 1500, "night_kelvin": 2000})
+        with self.assertRaises(ValueError):
+            state.validate_settings({
+                "brightness": 50,
+                "day_kelvin": 6500,
+                "night_kelvin": 2000,
+                "curve": "invalid",
+            })
 
     def test_next_morning_is_timezone_aware_and_one_shot(self):
         now = datetime.now().astimezone().replace(hour=21, minute=0, second=0, microsecond=0)
@@ -28,9 +46,13 @@ class StateTest(unittest.TestCase):
             saved.write_text(
                 json.dumps({
                     "brightness": 56,
-                    "warmth": 1200,
+                    "day_kelvin": 6200,
+                    "night_kelvin": 2200,
+                    "curve": "smooth",
+                    "custom_formula": "t",
                     "morning": "06:30",
                     "kelvin": 4100,
+                    "bulb_kelvin": 3500,
                     "lights_on": True,
                     "wake_at": None,
                 }),
@@ -39,6 +61,9 @@ class StateTest(unittest.TestCase):
             with patch.object(state, "STATE_FILE", saved):
                 loaded = state.load_state()
         self.assertEqual(loaded.kelvin, 4100)
+        self.assertEqual(loaded.day_kelvin, 6200)
+        self.assertEqual(loaded.night_kelvin, 2200)
+        self.assertEqual(loaded.curve, "smooth")
         self.assertEqual(loaded.morning, "06:30")
 
     def test_atomic_state_and_wake_files_are_private(self):

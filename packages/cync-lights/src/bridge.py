@@ -46,6 +46,62 @@ def validate_kelvin(value):
     return value
 
 
+def evaluate_curve(curve, custom_formula, t):
+    t = min(max(float(t), 0.0), 1.0)
+    if curve == "linear":
+        return t
+    elif curve == "smooth":
+        return t * t * (3.0 - 2.0 * t)
+    elif curve == "late":
+        return t * t
+    elif curve == "early":
+        return math.sqrt(t)
+    elif curve == "custom" and custom_formula:
+        try:
+            allowed_globals = {"__builtins__": None}
+            allowed_locals = {
+                "t": t,
+                "math": math,
+                "sin": math.sin,
+                "cos": math.cos,
+                "pi": math.pi,
+                "sqrt": math.sqrt,
+                "pow": pow,
+                "min": min,
+                "max": max,
+            }
+            res = float(eval(custom_formula, allowed_globals, allowed_locals))
+            return min(max(res, 0.0), 1.0)
+        except Exception:
+            return t
+    return t * t * (3.0 - 2.0 * t)
+
+
+def calculate_bulb_kelvin(
+    dms_kelvin,
+    day_kelvin,
+    night_kelvin,
+    curve="smooth",
+    custom_formula="t",
+    dms_high=6000,
+    dms_low=1000,
+):
+    try:
+        dms_high = float(dms_high)
+        dms_low = float(dms_low)
+    except (TypeError, ValueError):
+        dms_high, dms_low = 6000.0, 1000.0
+
+    if dms_high <= dms_low:
+        t = 0.0
+    else:
+        t = (dms_high - dms_kelvin) / (dms_high - dms_low)
+    t = min(max(t, 0.0), 1.0)
+    progress = evaluate_curve(curve, custom_formula, t)
+    target = day_kelvin + (night_kelvin - day_kelvin) * progress
+    return round(min(max(target, WARM_KELVIN), COOL_KELVIN))
+
+
 class RoomLights:
     def __init__(self, meshes, current=None):
         self.current = current or RuntimeState()
@@ -69,40 +125,61 @@ class RoomLights:
     def status(self):
         return self.current.public(self.online)
 
-    async def sync(self, kelvin):
+    async def sync(self, kelvin, dms_high=6000, dms_low=1000):
         kelvin = validate_kelvin(kelvin)
-        desired = (kelvin, self.current.brightness, self.current.warmth)
+        bulb_temp = calculate_bulb_kelvin(
+            kelvin,
+            self.current.day_kelvin,
+            self.current.night_kelvin,
+            self.current.curve,
+            self.current.custom_formula,
+            dms_high=dms_high,
+            dms_low=dms_low,
+        )
+        desired = (
+            kelvin,
+            bulb_temp,
+            self.current.brightness,
+            self.current.day_kelvin,
+            self.current.night_kelvin,
+            self.current.curve,
+            self.current.custom_formula,
+        )
         if desired == self.last_applied and self.online and self.current.lights_on:
             return
         self.current.kelvin = kelvin
+        self.current.bulb_kelvin = bulb_temp
         save_state(self.current)
         if not self.current.lights_on or self.current.wake_at:
             return
-        adjusted = min(
-            max(self.current.kelvin - self.current.warmth, WARM_KELVIN), COOL_KELVIN
-        )
-        temperature = kelvin_to_cync(adjusted)
+        temperature = kelvin_to_cync(bulb_temp)
         async with self.lock:
             for transport, bulbs in self.targets:
                 await self._apply(transport, bulbs, temperature, self.current.brightness)
         self.last_applied = desired
         print(
-            f"DMS: {self.current.kelvin}K -> {round(adjusted)}K, "
-            f"{self.current.brightness}% brightness",
+            f"DMS: {self.current.kelvin}K -> {bulb_temp}K, "
+            f"{self.current.brightness}% brightness ({self.current.curve})",
             flush=True,
         )
 
     async def update_settings(self, data):
-        brightness, warmth, morning = validate_settings(data)
-        changed = (brightness, warmth, morning) != (
+        brightness, day_kelvin, night_kelvin, curve, custom_formula, morning = validate_settings(data)
+        changed = (brightness, day_kelvin, night_kelvin, curve, custom_formula, morning) != (
             self.current.brightness,
-            self.current.warmth,
+            self.current.day_kelvin,
+            self.current.night_kelvin,
+            self.current.curve,
+            self.current.custom_formula,
             self.current.morning,
         )
         if not changed:
             return
         self.current.brightness = brightness
-        self.current.warmth = warmth
+        self.current.day_kelvin = day_kelvin
+        self.current.night_kelvin = night_kelvin
+        self.current.curve = curve
+        self.current.custom_formula = custom_formula
         self.current.morning = morning
         if self.current.wake_at:
             self.current.wake_at = next_morning(morning)
@@ -139,9 +216,6 @@ class RoomLights:
         try:
             await self._set_power(False)
         except CyncBluetoothError:
-            # A mesh write can fail after reaching only some bulbs. Keep the
-            # wake deadline and the desired off state so every bulb is still
-            # forced on in the morning.
             self.current.lights_on = False
             save_state(self.current)
             print(
@@ -264,7 +338,10 @@ def create_app(lights):
         return web.json_response(lights.status())
 
     async def sync(request):
-        await lights.sync((await request.json())["kelvin"])
+        data = await request.json()
+        dms_high = data.get("dms_high", 6000)
+        dms_low = data.get("dms_low", 1000)
+        await lights.sync(data["kelvin"], dms_high=dms_high, dms_low=dms_low)
         return web.json_response(lights.status())
 
     async def settings(request):
@@ -311,6 +388,7 @@ async def run():
     site = web.TCPSite(runner, HOST, PORT)
     await site.start()
     print(f"DMS room-light bridge listening on http://{HOST}:{PORT}/api", flush=True)
+
     async def restore_desired_state():
         try:
             await lights.restore()
@@ -349,5 +427,5 @@ async def run():
 if __name__ == "__main__":
     try:
         asyncio.run(run())
-    except CyncBluetoothError as error:
-        raise SystemExit(f"Cync error: {error}") from error
+    except KeyboardInterrupt:
+        pass
