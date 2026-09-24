@@ -59,6 +59,7 @@
 
   environment.systemPackages = with pkgs; [
     git
+    uv
     valgrind
     vim
     wget
