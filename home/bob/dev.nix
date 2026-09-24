@@ -14,7 +14,12 @@
     gcc
     gnumake
     nodejs
-    python3
+    (python3.withPackages (
+      ps: with ps; [
+        pymupdf
+      ]
+    ))
+    git-lfs
     rustup
     temurin-bin-17
     zig
@@ -30,5 +35,6 @@
     # Formatters & linters
     prettierd
     stylua
+    vale
   ];
 }

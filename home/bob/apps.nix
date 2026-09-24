@@ -1,8 +1,11 @@
 {
   pkgs,
+  claudeCode,
+  enCroissant,
   equibopWithoutVaapiEncoder,
   hermesAgent,
   lightpanda,
+  opencode,
   ...
 }:
 
@@ -15,38 +18,35 @@
     obs-studio
     obsidian
     papirus-icon-theme
-    (symlinkJoin {
-      name = "sioyek";
-      paths = [ sioyek ];
-      nativeBuildInputs = [ makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/sioyek \
-          --prefix XDG_DATA_DIRS : "${gtk3}/share/gsettings-schemas/${gtk3.name}:${gsettings-desktop-schemas}/share/gsettings-schemas/${gsettings-desktop-schemas.name}"
-      '';
-    })
+    sioyek
     slack
     vlc
     xwayland-satellite
     freecad
     ffmpeg
     imagemagick
+    tesseract
+    ocrmypdf
+    poppler-utils
+    kdePackages.okular
+    avogadro2
     yt-dlp
     localsend
     cursor-cli
     qwen-code
     lightpanda
-    (symlinkJoin {
-      name = "en-croissant";
-      paths = [ en-croissant ];
-      nativeBuildInputs = [ makeWrapper ];
-      postBuild = ''
-        wrapProgram $out/bin/en-croissant \
-          --prefix GIO_EXTRA_MODULES : "${glib-networking}/lib/gio/modules"
-      '';
-    })
+    enCroissant
     lc0
     taskwarrior3
     taskwarrior-tui
+    timewarrior
+    khal # calendar events; Dank Material Shell reads this store
+    rclone
+    translate-shell
+    opencode
+    claudeCode
+    jq
+    sqlite
 
     # FRC tools
     advantagescope
