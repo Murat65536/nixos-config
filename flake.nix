@@ -22,7 +22,7 @@
 
     # Keep this exact packaging revision until the local suspend-aware patch
     # is either upstream or deliberately rebased.
-    llm-agents.url = "github:numtide/llm-agents.nix/496d8f2d508dcd4673a1480cd58b3e9bf3400c15";
+    llm-agents.url = "github:numtide/llm-agents.nix/c2d669b6ed4001f1f7c2a45cf14724467387cbe0";
   };
 
   outputs =
