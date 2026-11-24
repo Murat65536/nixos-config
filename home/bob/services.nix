@@ -1,15 +1,17 @@
 {
+  pkgs,
   cliProxyApi,
-  cyncLights,
-  hermesAgent,
   ...
 }:
 
+# n8n, Radicale, the camera/Hub page and the Cync lights bridge moved to
+# schoolpi (Debian, plain user units) on 2026-11-08; the laptop reaches them
+# over Tailscale at https://schoolpi.tailbda6a6.ts.net.
 {
   systemd.user.services = {
     cli-proxy-api = {
       Unit = {
-        Description = "CLIProxyAPI local inference proxy for Hermes";
+        Description = "CLIProxyAPI local inference proxy (Gemini for tools on this laptop)";
         ConditionPathExists = "%h/.config/cli-proxy-api/config.yaml";
       };
       Service = {
@@ -19,41 +21,6 @@
         RestartSec = "3s";
       };
       Install.WantedBy = [ "default.target" ];
-    };
-
-    hermes-gateway = {
-      Unit = {
-        Description = "Hermes Agent messaging gateway and cron scheduler";
-        After = [
-          "network.target"
-          "cli-proxy-api.service"
-        ];
-        Wants = [ "cli-proxy-api.service" ];
-      };
-      Service = {
-        Type = "simple";
-        ExecStart = "${hermesAgent}/bin/hermes gateway run --replace";
-        Restart = "on-failure";
-        RestartSec = "5s";
-      };
-      Install.WantedBy = [ "default.target" ];
-    };
-
-    cync-lights = {
-      Unit = {
-        Description = "Cync room lights bridge for Dank Material Shell";
-        PartOf = [ "graphical-session.target" ];
-        After = [ "graphical-session.target" ];
-        ConditionPathExists = "%h/.local/state/cync-lights/mesh.json";
-      };
-      Service = {
-        Type = "simple";
-        ExecStart = "${cyncLights}/bin/cync-lights";
-        Restart = "on-failure";
-        RestartSec = "5s";
-        TimeoutStopSec = "15s";
-      };
-      Install.WantedBy = [ "graphical-session.target" ];
     };
   };
 }

@@ -5,9 +5,10 @@
 }:
 
 {
-  # Pin the currently tested series. Moving to a newer series is a deliberate
-  # patch-rebase event rather than a side effect of updating nixpkgs.
-  boot.kernelPackages = pkgs.linuxPackages_7_2;
+  # Pin the series under test. 7.2 was removed from nixpkgs at upstream EOL;
+  # 7.3 is the rebase target. Moving series stays a deliberate patch-rebase
+  # event rather than a side effect of updating nixpkgs.
+  boot.kernelPackages = pkgs.linuxPackages_7_3;
 
   # HP firmware occasionally restores the Ryzen TSC with a discontinuity
   # after deep S0i3. Select a stable clocksource before any resume path can

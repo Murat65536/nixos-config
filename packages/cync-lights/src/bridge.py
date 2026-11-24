@@ -29,6 +29,9 @@ WARM_KELVIN = 2000
 COOL_KELVIN = 6500
 WAKE_ACK_FILE = Path("/run/cync-lights-wake.ack")
 WAKE_ACK_TIMEOUT = 10
+# CYNC_SYSTEM_WAKE=0 on an always-on host (schoolpi): no RTC wake timer to
+# confirm, since the bridge's own wake loop is always running.
+SYSTEM_WAKE = os.getenv("CYNC_SYSTEM_WAKE", "1") != "0"
 
 
 def kelvin_to_cync(kelvin):
@@ -117,15 +120,19 @@ class RoomLights:
         self.lock = asyncio.Lock()
         self.wake_task = None
         self.last_applied = None
+        self.last_connect_fail = 0.0
+        self.connect_cooldown = 15.0
 
     @property
     def online(self):
+        if self.current.wake_at:
+            return True
         return bool(self.targets) and all(transport.connected for transport, _bulbs in self.targets)
 
     def status(self):
         return self.current.public(self.online)
 
-    async def sync(self, kelvin, dms_high=6000, dms_low=1000):
+    async def sync(self, kelvin, dms_high=6000, dms_low=1000, raise_on_error=False):
         kelvin = validate_kelvin(kelvin)
         bulb_temp = calculate_bulb_kelvin(
             kelvin,
@@ -155,7 +162,14 @@ class RoomLights:
         temperature = kelvin_to_cync(bulb_temp)
         async with self.lock:
             for transport, bulbs in self.targets:
-                await self._apply(transport, bulbs, temperature, self.current.brightness)
+                try:
+                    await self._apply(transport, bulbs, temperature, self.current.brightness)
+                except CyncBluetoothError as error:
+                    self.last_applied = None
+                    if raise_on_error:
+                        raise
+                    print(f"DMS sync deferred (mesh offline): {error}", flush=True)
+                    return
         self.last_applied = desired
         print(
             f"DMS: {self.current.kelvin}K -> {bulb_temp}K, "
@@ -250,14 +264,16 @@ class RoomLights:
                 self.current.lights_on = False
                 self._schedule_wake()
         elif self.current.lights_on and self.current.kelvin is not None:
-            await self.sync(self.current.kelvin)
+            await self.sync(self.current.kelvin, raise_on_error=True)
 
     async def _set_power(self, is_on):
         async with self.lock:
             for transport, bulbs in self.targets:
-                await self._apply(transport, bulbs, power=is_on)
+                await self._apply(transport, bulbs, power=is_on, force=True)
 
     async def _wait_for_wake_ack(self, wake_at):
+        if not SYSTEM_WAKE:
+            return
         expected = wake_at.isoformat()
         deadline = asyncio.get_running_loop().time() + WAKE_ACK_TIMEOUT
         while asyncio.get_running_loop().time() < deadline:
@@ -271,13 +287,29 @@ class RoomLights:
             "system wake timer could not be verified; lights were left on"
         )
 
-    async def _apply(self, transport, bulbs, temperature=None, brightness=None, power=None):
+    async def _apply(
+        self,
+        transport,
+        bulbs,
+        temperature=None,
+        brightness=None,
+        power=None,
+        force=False,
+    ):
         last_error = None
         for _attempt in range(2):
             try:
                 if not transport.connected:
-                    address = await transport.connect()
-                    print(f"Connected to Cync mesh through {address}.", flush=True)
+                    now = asyncio.get_running_loop().time()
+                    if not force and (now - self.last_connect_fail < self.connect_cooldown):
+                        raise CyncBluetoothError("Bluetooth connection cooldown active")
+                    try:
+                        address = await transport.connect()
+                        self.last_connect_fail = 0.0
+                        print(f"Connected to Cync mesh through {address}.", flush=True)
+                    except Exception:
+                        self.last_connect_fail = asyncio.get_running_loop().time()
+                        raise
                 for bulb in bulbs:
                     if power is None:
                         await transport.set_temperature(bulb["id"], temperature)
@@ -403,7 +435,7 @@ async def run():
             await asyncio.sleep(backoff)
             if lights.current.lights_on and lights.current.kelvin is not None and not lights.online:
                 try:
-                    await lights.sync(lights.current.kelvin)
+                    await lights.sync(lights.current.kelvin, raise_on_error=True)
                     backoff = 30
                 except CyncBluetoothError as error:
                     print(f"Bluetooth reconnect retry: {error}", flush=True)

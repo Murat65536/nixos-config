@@ -1,7 +1,9 @@
 # Local Linux patches
 
-These patches are tested on the HP Laptop 14-fq1xxx, board 887C, BIOS F.38,
-with the Linux 7.2 series from the locked NixOS 26.05 input.
+These patches target the HP Laptop 14-fq1xxx, board 887C, BIOS F.38.
+They were tested on Linux 7.2 and rebased onto the Linux 7.3 series after
+nixpkgs dropped 7.2 at upstream EOL. Confirm suspend on this machine before
+relying on the 7.3 build.
 
 - `acpi-systemcmos-root-handler.patch` installs the SystemCMOS address-space
   handler at the ACPI root so sibling RTC/TAD devices can inherit it.

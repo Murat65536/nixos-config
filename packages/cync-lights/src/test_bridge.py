@@ -74,6 +74,52 @@ class RoomLightsTest(unittest.IsolatedAsyncioTestCase):
             await lights.sync(5000)
         self.assertEqual(transport.set_temperature.await_count, 2)
 
+    def test_online_is_true_when_wake_at_is_scheduled(self):
+        lights, transport = self.make_lights()
+        transport.connected = False
+        lights.current.wake_at = datetime.now().astimezone()
+        self.assertTrue(lights.online)
+
+    async def test_sync_offline_defers_without_raising(self):
+        lights, transport = self.make_lights()
+        transport.connected = False
+        transport.connect.side_effect = bridge.CyncBluetoothError("bulb unreachable")
+        with patch.object(bridge, "save_state"):
+            await lights.sync(4000)
+        self.assertIsNone(lights.last_applied)
+        self.assertEqual(lights.current.kelvin, 4000)
+
+    async def test_sync_offline_raises_when_requested(self):
+        lights, transport = self.make_lights()
+        transport.connected = False
+        transport.connect.side_effect = bridge.CyncBluetoothError("bulb unreachable")
+        with patch.object(bridge, "save_state"):
+            with self.assertRaises(bridge.CyncBluetoothError):
+                await lights.sync(4000, raise_on_error=True)
+
+    async def test_sync_connect_cooldown_prevents_scan_hammering(self):
+        lights, transport = self.make_lights()
+        transport.connected = False
+        transport.connect.side_effect = bridge.CyncBluetoothError("bulb unreachable")
+        with patch.object(bridge, "save_state"):
+            await lights.sync(4000)
+            await lights.sync(4200)
+            await lights.sync(4400)
+        # First call attempts connect; subsequent calls within cooldown don't retry connect
+        self.assertEqual(transport.connect.await_count, 1)
+
+    async def test_set_power_bypasses_cooldown(self):
+        lights, transport = self.make_lights()
+        transport.connected = False
+        transport.connect.side_effect = bridge.CyncBluetoothError("bulb unreachable")
+        with patch.object(bridge, "save_state"):
+            await lights.sync(4000)
+            self.assertEqual(transport.connect.await_count, 1)
+            # Power toggle forces immediate attempt even within cooldown
+            with self.assertRaises(bridge.CyncBluetoothError):
+                await lights._set_power(True)
+            self.assertEqual(transport.connect.await_count, 3)
+
     async def test_failed_off_keeps_verified_wake_deadline(self):
         lights, transport = self.make_lights()
         transport.set_power.side_effect = RuntimeError("write failed")

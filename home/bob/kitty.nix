@@ -21,6 +21,7 @@
     # Terminal features
     copy_on_select yes
     strip_trailing_spaces smart
+    enable_audio_bell no
 
     # Key bindings
     map ctrl+shift+n new_window

@@ -19,7 +19,12 @@ residency.
 Also use the shallow fallback for alarms outside the SMU timer's encodable
 range and keep the amd-pmc check/restore path balanced when no hint was sent.
 
+Rebased onto Linux 7.3: alarmtimer's RTC is not opened with rtc_class_open,
+so it must not use the __free(rtc_class_close) guard added upstream, and the
+s2idle check early-return follows the inlined intermediate-wakeup condition.
+
 diff --git a/drivers/platform/x86/amd/pmc/pmc.c b/drivers/platform/x86/amd/pmc/pmc.c
+index f93c35e..c18233b 100644
 --- a/drivers/platform/x86/amd/pmc/pmc.c
 +++ b/drivers/platform/x86/amd/pmc/pmc.c
 @@ -10,6 +10,7 @@
@@ -30,7 +35,7 @@ diff --git a/drivers/platform/x86/amd/pmc/pmc.c b/drivers/platform/x86/amd/pmc/p
  #include <linux/acpi.h>
  #include <linux/array_size.h>
  #include <linux/bitfield.h>
-@@ -646,7 +647,8 @@
+@@ -647,25 +648,17 @@ static int amd_pmc_wa_irq1(struct amd_pmc_dev *pdev)
  	return 0;
  }
  
@@ -38,9 +43,9 @@ diff --git a/drivers/platform/x86/amd/pmc/pmc.c b/drivers/platform/x86/amd/pmc/p
 +static int amd_pmc_verify_czn_rtc(struct amd_pmc_dev *pdev, u32 *arg,
 +				  bool *skip_s0i3)
  {
- 	struct rtc_device *rtc_device;
++	struct rtc_device *rtc_device;
  	time64_t then, now, duration;
-@@ -654,17 +656,8 @@
+ 	struct rtc_wkalrm alarm;
  	struct rtc_time tm;
  	int rc;
  
@@ -54,13 +59,14 @@ diff --git a/drivers/platform/x86/amd/pmc/pmc.c b/drivers/platform/x86/amd/pmc/p
 -	if (pdev->major < 64 || (pdev->major == 64 && pdev->minor < 53))
 -		return 0;
 -
--	rtc_device = rtc_class_open("rtc0");
+-	struct rtc_device *rtc_device __free(rtc_class_close) =
+-		rtc_class_open("rtc0");
 +	/* Follow alarmtimer's wake-capable RTC selection; rtc0 is not special. */
 +	rtc_device = alarmtimer_get_rtcdev();
  	if (!rtc_device)
  		return 0;
  	rc = rtc_read_next_alarm(rtc_device, &alarm);
-@@ -682,20 +675,46 @@
+@@ -683,17 +676,43 @@ static int amd_pmc_verify_czn_rtc(struct amd_pmc_dev *pdev, u32 *arg)
  		return rc;
  	then = rtc_tm_to_time64(&alarm.time);
  	now = rtc_tm_to_time64(&tm);
@@ -109,11 +115,7 @@ diff --git a/drivers/platform/x86/amd/pmc/pmc.c b/drivers/platform/x86/amd/pmc/p
  
  	*arg |= (duration << 16);
  	rc = rtc_alarm_irq_enable(rtc_device, 0);
- 	pm_pr_dbg("wakeup timer programmed for %lld seconds\n", duration);
- 
- 	return rc;
-@@ -770,27 +789,36 @@
- static void amd_pmc_s2idle_prepare(void)
+@@ -759,23 +778,32 @@ static void amd_pmc_s2idle_prepare(void)
  {
  	struct amd_pmc_dev *pdev = &pmc;
  	int rc;
@@ -149,20 +151,17 @@ diff --git a/drivers/platform/x86/amd/pmc/pmc.c b/drivers/platform/x86/amd/pmc/p
  	rc = amd_pmc_send_cmd(pdev, arg, NULL, pdev->cpu_info->os_hint, false);
  	if (rc) {
  		dev_err(pdev->dev, "suspend failed: %d\n", rc);
- 		return;
- 	}
- 
-@@ -804,6 +832,9 @@
+@@ -792,6 +820,9 @@ static void amd_pmc_s2idle_check(void)
  	struct amd_pmc_dev *pdev = &pmc;
  	int rc;
  
 +	if (pdev->skip_s0i3)
 +		return;
 +
- 	if (amd_pmc_intermediate_wakeup_need_delay(pdev) ||
+ 	if (!pdev->is_first_check_after_suspend ||
  	    amd_pmc_want_suspend_delay(pdev))
  		msleep(2500);
-@@ -832,6 +863,11 @@
+@@ -820,6 +851,11 @@ static void amd_pmc_s2idle_restore(void)
  	struct amd_pmc_dev *pdev = &pmc;
  	int rc;
  
@@ -174,7 +173,7 @@ diff --git a/drivers/platform/x86/amd/pmc/pmc.c b/drivers/platform/x86/amd/pmc/p
  	rc = amd_pmc_send_cmd(pdev, 0, NULL, pdev->cpu_info->os_hint, false);
  	if (rc)
  		dev_err(pdev->dev, "resume failed: %d\n", rc);
-@@ -846,6 +882,8 @@
+@@ -834,6 +870,8 @@ static void amd_pmc_s2idle_restore(void)
  	/* Notify on failed entry */
  	amd_pmc_validate_deepest(pdev);
  
@@ -184,9 +183,10 @@ diff --git a/drivers/platform/x86/amd/pmc/pmc.c b/drivers/platform/x86/amd/pmc/p
  }
  
 diff --git a/drivers/platform/x86/amd/pmc/pmc.h b/drivers/platform/x86/amd/pmc/pmc.h
+index 6973a63..376c741 100644
 --- a/drivers/platform/x86/amd/pmc/pmc.h
 +++ b/drivers/platform/x86/amd/pmc/pmc.h
-@@ -137,6 +137,7 @@
+@@ -137,6 +137,7 @@ struct amd_pmc_dev {
  	struct quirk_entry *quirks;
  	bool disable_8042_wakeup;
  	bool is_first_check_after_suspend;

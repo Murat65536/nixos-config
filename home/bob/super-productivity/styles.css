@@ -1,0 +1,18 @@
+/* Super Productivity custom styles, managed by home/bob/super-productivity.nix: the app
+   loads styles.css from its data folder and reloads it when it changes. */
+:root {
+  --font-primary-stack: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+}
+
+/* Angular Material writes the font into each component, so set it everywhere except the icon font. */
+body :not(mat-icon, .mat-icon, .material-icons, .material-symbols-outlined) {
+  font-family: var(--font-primary-stack) !important;
+}
+
+/* Settings > Plugins: show only your own plugins (the built-in integrations and the community
+   list are hidden; uploaded plugins are the cards with a "Third-party" chip). */
+plugin-management mat-card:not(:has(mat-chip)),
+plugin-management .group-title ~ .group-title,
+plugin-management .community-plugins-card {
+  display: none !important;
+}

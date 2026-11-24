@@ -23,6 +23,10 @@
         gd = "git diff";
         gp = "git push";
 
+        # AI & Coding Assistants
+        ai = "aider";
+        aa = "aider --architect";
+
         # Document & Tools
         sy = "sioyek";
 

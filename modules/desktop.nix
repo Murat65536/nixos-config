@@ -75,7 +75,12 @@
   };
 
   hardware = {
-    graphics.enable = true;
+    graphics = {
+      enable = true;
+      extraPackages = with pkgs; [
+        vulkan-loader
+      ];
+    };
     i2c.enable = true;
     bluetooth.enable = true;
 

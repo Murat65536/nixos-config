@@ -1,30 +1,48 @@
 {
   pkgs,
+  anki,
   claudeCode,
+  codex,
   enCroissant,
   equibopWithoutVaapiEncoder,
-  hermesAgent,
   lightpanda,
   opencode,
+  orcaSlicer,
+  pi,
+  revHardwareClient2,
   ...
 }:
 
 {
   home.packages = with pkgs; [
+    vdirsyncer # dayplan: syncs khal calendars + task lists with Radicale
     anki
-    chromium
+    google-chrome
+    tor-browser
     equibopWithoutVaapiEncoder
-    hermesAgent.hermesDesktop
     obs-studio
     obsidian
     papirus-icon-theme
     sioyek
     slack
-    vlc
+    termusic
     xwayland-satellite
     freecad
+    orcaSlicer
     ffmpeg
     imagemagick
+    vhs
+    tmux
+    asciinema
+    asciinema-agg
+    cava
+    cbonsai
+    pipes-rs
+    yazi
+    lazygit
+    eza
+    bat
+    zoxide
     tesseract
     ocrmypdf
     poppler-utils
@@ -44,15 +62,20 @@
     rclone
     translate-shell
     opencode
+    aider-chat
     claudeCode
+    codex
+    pi
     jq
     sqlite
+    vlc
 
     # FRC tools
     advantagescope
     choreo
     elastic-dashboard
     pathplanner
+    revHardwareClient2
     wpilib.datalogtool
     wpilib.glass
     wpilib.outlineviewer

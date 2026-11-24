@@ -8,7 +8,6 @@
     ../../modules/desktop.nix
     ../../modules/home-manager.nix
     ../../modules/maintenance.nix
-    ../../modules/services/cync-lights.nix
     ../../modules/virtualisation.nix
   ];
 

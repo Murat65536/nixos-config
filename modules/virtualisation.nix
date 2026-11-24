@@ -1,6 +1,15 @@
 { pkgs, ... }:
 
 {
+  # Docker daemon and container engine
+  virtualisation.docker = {
+    enable = true;
+    autoPrune = {
+      enable = true;
+      dates = "weekly";
+    };
+  };
+
   # QEMU/KVM virtualisation for test VMs.
   virtualisation.libvirtd = {
     enable = true;
@@ -21,11 +30,13 @@
   users.users.bob.extraGroups = [
     "libvirtd"
     "kvm"
+    "docker"
   ];
 
   environment.systemPackages = with pkgs; [
     virt-viewer
     spice-gtk
     virtio-win # virtio drivers ISO for Windows guests
+    docker-compose
   ];
 }

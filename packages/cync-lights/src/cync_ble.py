@@ -82,19 +82,59 @@ class CyncBluetoothMesh:
         self.session_key = None
         self.mac_data = None
 
+    async def get_known_devices(self):
+        expected = {mac.replace(":", "") for mac in self.bulb_macs}
+        try:
+            from bleak.backends.bluezdbus.manager import get_global_bluez_manager
+            from bleak.backends.device import BLEDevice
+
+            manager = await get_global_bluez_manager()
+            devices = []
+            for path, props in manager._properties.items():
+                if "org.bluez.Device1" in props:
+                    dev_props = props["org.bluez.Device1"]
+                    addr = dev_props.get("Address", "")
+                    if addr.replace(":", "").upper() in expected:
+                        is_conn = bool(dev_props.get("Connected", False))
+                        alias = dev_props.get("Alias")
+                        dev = BLEDevice(addr, alias, {"path": path, "props": dev_props})
+                        devices.append((is_conn, dev))
+            devices.sort(key=lambda x: x[0], reverse=True)
+            return [d for _, d in devices]
+        except Exception:
+            return []
+
     async def discover(self, timeout=3):
         expected = {mac.replace(":", "") for mac in self.bulb_macs}
-        device = await BleakScanner.find_device_by_filter(
-            lambda d, adv: d.address.replace(":", "").upper() in expected,
-            timeout=timeout,
-        )
-        return [device] if device else []
+        try:
+            device = await BleakScanner.find_device_by_filter(
+                lambda d, adv: d.address.replace(":", "").upper() in expected,
+                timeout=timeout,
+            )
+            return [device] if device else []
+        except Exception:
+            return []
 
     async def connect(self):
         if self.connected:
             return self.client.address
         last_error = None
         saw_bulb = False
+
+        known_devices = await self.get_known_devices()
+        saw_bulb = bool(known_devices)
+        for device in known_devices:
+            client = BleakClient(device, timeout=10, disconnected_callback=self._disconnected)
+            try:
+                await client.connect()
+                await self._authenticate(client, device.address)
+                self.client = client
+                return device.address
+            except Exception as error:
+                last_error = error
+                if client.is_connected:
+                    await client.disconnect()
+
         for attempt in range(2):
             devices = await self.discover()
             saw_bulb = saw_bulb or bool(devices)
