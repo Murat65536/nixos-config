@@ -59,7 +59,7 @@
     taskwarrior3
     taskwarrior-tui
     timewarrior
-    khal # calendar events; Dank Material Shell reads this store
+    khal # calendar events
     rclone
     translate-shell
     opencode

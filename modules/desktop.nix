@@ -102,34 +102,8 @@
     };
   };
 
-  programs.dank-material-shell = {
-    enable = true;
-    systemd.enable = true;
-    enableSystemMonitoring = true;
-    enableVPN = true;
-    enableDynamicTheming = true;
-    enableAudioWavelength = true;
-    enableCalendarEvents = true;
-  };
-
-  systemd.user.services.dms = {
-    # DMS leaves notifications alone if mako (home/bob/mako.nix) has them first.
-    wants = [ "mako.service" ];
-    after = [ "mako.service" ];
-    partOf = [ "mako.service" ];
-    environment = {
-      DMS_DISABLE_POLKIT = "1"; # home/bob/polkit.nix handles the prompts
-      QS_ICON_THEME = "Papirus";
-      QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
-      QT_QPA_PLATFORMTHEME_QT6 = "xdgdesktopportal";
-      QML_XHR_ALLOW_FILE_READ = "1";
-    };
-  };
-
   environment.sessionVariables = {
-    QS_ICON_THEME = "Papirus";
     QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
     QT_QPA_PLATFORMTHEME_QT6 = "xdgdesktopportal";
-    QML_XHR_ALLOW_FILE_READ = "1";
   };
 }

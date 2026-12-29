@@ -6,8 +6,6 @@
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    dms.url = "github:AvengeMedia/DankMaterialShell";
-
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -32,7 +30,6 @@
     inputs@{
       self,
       nixpkgs,
-      dms,
       home-manager,
       ...
     }:
@@ -88,7 +85,6 @@
         inherit system;
         specialArgs = { inherit inputs; };
         modules = [
-          dms.nixosModules.dank-material-shell
           home-manager.nixosModules.home-manager
           ./hosts/nixos
         ];

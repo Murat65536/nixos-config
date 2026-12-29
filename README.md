@@ -1,7 +1,7 @@
 # NixOS configuration
 
 This repository defines the `nixos` host and Bob's Home Manager profile.
-The host remains on NixOS 26.05. DMS, Hermes Agent, and CLIProxyAPI retain
+The host remains on NixOS 26.05. Hermes Agent and CLIProxyAPI retain
 their own locked upstream inputs.
 
 ## Validate and deploy
@@ -23,7 +23,6 @@ require rebasing the patches under `hosts/nixos/patches/linux`.
 
 ```console
 nix flake update nixpkgs
-nix flake update dms
 ```
 
 The `stock-kernel` boot specialization retains the same kernel series without

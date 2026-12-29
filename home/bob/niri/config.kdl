@@ -99,6 +99,7 @@ layout {
 }
 
 overview {
+    backdrop-color "#143b26" // also the wallpaper, since workspaces are transparent
     workspace-shadow {
         off
     }
@@ -214,28 +215,15 @@ window-rule {
     draw-border-with-background false
 }
 
+// The task manager needs more than half of the laptop's screen.
+window-rule {
+    match app-id="^btop$"
+    open-maximized true
+}
+
 // Hide notifications when sharing the screen.
 layer-rule {
     match namespace="^notifications$"
-    block-out-from "screencast"
-}
-
-// ---- DMS: delete this section when DMS is gone ----
-
-window-rule {
-    match app-id=r#"org.quickshell$"#
-    match app-id=r#"com.danklinux.dms$"#
-    match app-id=r#"dev\.duxlabs\.shell"#
-    open-floating true
-}
-
-layer-rule {
-    match namespace="^quickshell$"
-    place-within-backdrop true
-}
-
-layer-rule {
-    match namespace="^dms:notification-popup$"
     block-out-from "screencast"
 }
 
@@ -248,19 +236,15 @@ debug {
 // ---- Keybinds ----
 
 binds {
-    Ctrl+Alt+Delete hotkey-overlay-title="Task Manager" { spawn "dms" "ipc" "call" "processlist" "focusOrToggle"; }
-    Ctrl+Shift+R hotkey-overlay-title="Rename Workspace" { spawn "dms" "ipc" "call" "workspace-rename" "open"; }
+    Ctrl+Alt+Delete hotkey-overlay-title="Task Manager" { spawn "kitty" "--class=btop" "btop"; }
+    Ctrl+Shift+R hotkey-overlay-title="Rename Workspace" { spawn "rename-workspace"; }
     Ctrl+XF86AudioLowerVolume allow-when-locked=true { spawn "playerctl" "volume" "0.03-"; }
     Ctrl+XF86AudioRaiseVolume allow-when-locked=true { spawn "playerctl" "volume" "0.03+"; }
     Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn "swaylock"; }
-    Mod+Comma hotkey-overlay-title="Settings" { spawn "dms" "ipc" "call" "settings" "focusOrToggle"; }
-    Mod+M hotkey-overlay-title="Task Manager" { spawn "dms" "ipc" "call" "processlist" "focusOrToggle"; }
+    Mod+M hotkey-overlay-title="Task Manager" { spawn "kitty" "--class=btop" "btop"; }
     Mod+N hotkey-overlay-title="Bring Back Last Notification" { spawn "makoctl" "restore"; }
-    Mod+Shift+N hotkey-overlay-title="Notepad" { spawn "dms" "ipc" "call" "notepad" "toggle"; }
-    Mod+Shift+W hotkey-overlay-title="Create window rule" { spawn "dms" "ipc" "call" "window-rules" "toggle"; }
     Mod+Space hotkey-overlay-title="Application Launcher" { spawn-sh "pkill -x fuzzel || fuzzel"; }
     Mod+V hotkey-overlay-title="Clipboard History" { spawn "clipboard-menu"; }
-    Mod+Y hotkey-overlay-title="Browse Wallpapers" { spawn "dms" "ipc" "call" "dankdash" "wallpaper"; }
     Super+X hotkey-overlay-title="Power Menu" { spawn "power-menu"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ 3%-"; }
     XF86AudioMicMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
