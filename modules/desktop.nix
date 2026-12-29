@@ -34,7 +34,7 @@
     enable = true;
     settings = {
       default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --cmd ${config.programs.niri.package}/bin/niri-session";
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --theme 'text=gray;time=gray;border=magenta;title=magenta;prompt=magenta;input=white;action=gray;button=magenta' --cmd ${config.programs.niri.package}/bin/niri-session";
         user = "greeter";
       };
     };

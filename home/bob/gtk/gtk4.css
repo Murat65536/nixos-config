@@ -1,0 +1,6 @@
+/* Newer GTK apps. Kept small because Ghostty reads it too and colors itself. */
+window,
+listview {
+  background-color: #1e1e2e;
+  color: #cdd6f4;
+}

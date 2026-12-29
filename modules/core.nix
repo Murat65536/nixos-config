@@ -25,7 +25,28 @@
   services.xserver.xkb = {
     layout = "us";
   };
-  console.useXkbConfig = true;
+  console = {
+    useXkbConfig = true;
+    # Catppuccin Mocha for the login screen, with its lavender in place of magenta.
+    colors = [
+      "1e1e2e"
+      "f38ba8"
+      "a6e3a1"
+      "f9e2af"
+      "89b4fa"
+      "cba6f7"
+      "94e2d5"
+      "bac2de"
+      "585b70"
+      "f38ba8"
+      "a6e3a1"
+      "f9e2af"
+      "89b4fa"
+      "cba6f7"
+      "94e2d5"
+      "cdd6f4"
+    ];
+  };
 
   services.keyd = {
     enable = true;

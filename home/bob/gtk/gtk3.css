@@ -1,0 +1,63 @@
+/* Catppuccin Mocha for the file picker and other older GTK apps. */
+window,
+dialog,
+headerbar,
+actionbar,
+.background,
+.view,
+list,
+treeview.view header button {
+  background: #1e1e2e;
+  border-color: #45475a;
+  box-shadow: none;
+  color: #cdd6f4;
+  text-shadow: none;
+}
+
+.sidebar,
+.sidebar list {
+  background: #181825;
+}
+
+button,
+entry {
+  background: #313244;
+  border-color: #45475a;
+  border-radius: 0;
+  box-shadow: none;
+  color: #cdd6f4;
+  text-shadow: none;
+}
+
+button:hover {
+  background: #45475a;
+}
+
+entry:focus {
+  border-color: #cba6f7;
+}
+
+button.suggested-action {
+  background: #cba6f7;
+  color: #1e1e2e;
+}
+
+row:selected,
+.view:selected,
+selection {
+  background: #45475a;
+  color: #cdd6f4;
+}
+
+check:checked,
+radio:checked {
+  background: #cba6f7;
+  border-color: #cba6f7;
+  color: #1e1e2e;
+}
+
+button:disabled,
+label:disabled {
+  background: none;
+  color: #6c7086;
+}
