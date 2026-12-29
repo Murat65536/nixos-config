@@ -32,6 +32,8 @@ let
   };
 in
 {
+  home.packages = [ pkgs.bluetui ]; # opens from the Bluetooth item
+
   xdg.configFile."waybar/config.jsonc".source = link "config.jsonc";
   xdg.configFile."waybar/style.css".source = link "style.css";
 

@@ -8,7 +8,7 @@
   "on-sigusr2": "hide",
 
   "modules-center": ["clock"],
-  "modules-right": ["tray", "network", "wireplumber", "battery"],
+  "modules-right": ["tray", "bluetooth", "network", "wireplumber", "battery"],
 
   "clock": {
     "format": "{:%a %b %d  %I:%M %p}",
@@ -17,6 +17,17 @@
   "tray": {
     "icon-size": 16,
     "spacing": 12
+  },
+  "bluetooth": {
+    "format": "󰂯",
+    "format-connected": "󰂱 {device_alias}",
+    "format-off": "󰂲 off",
+    "format-disabled": "󰂲 off",
+    "tooltip-format": "Nothing connected",
+    "tooltip-format-connected": "{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}",
+    "tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
+    "on-click": "niri msg action close-overview; kitty bluetui"
   },
   "network": {
     "interface": "wlo1",
