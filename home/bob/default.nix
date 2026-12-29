@@ -77,12 +77,14 @@ in
     inputs.helium-browser.homeModules.default
     ./activitywatch.nix
     ./apps.nix
+    ./battery.nix
     ./competitive-programming.nix
     ./dev.nix
     ./fish.nix
     ./fuzzel.nix
     ./kitty.nix
     ./mako.nix
+    ./night-light.nix
     ./niri.nix
     ./nvim.nix
     ./services.nix
