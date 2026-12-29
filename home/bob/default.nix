@@ -80,6 +80,7 @@ in
     ./competitive-programming.nix
     ./dev.nix
     ./fish.nix
+    ./fuzzel.nix
     ./kitty.nix
     ./niri.nix
     ./nvim.nix
