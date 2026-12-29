@@ -82,6 +82,7 @@ in
     ./fish.nix
     ./kitty.nix
     ./niri.nix
+    ./nvim.nix
     ./services.nix
     ./super-productivity.nix
   ];
