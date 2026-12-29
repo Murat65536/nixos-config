@@ -1,0 +1,24 @@
+# Notification popups. Apply changes with: makoctl reload
+font=JetBrainsMono Nerd Font 11
+width=360
+height=160
+outer-margin=8
+margin=4
+padding=10,12
+border-size=2
+border-radius=0
+background-color=#2d353b
+text-color=#d3c6aa
+border-color=#a7c080
+progress-color=over #475258
+icon-path=/etc/profiles/per-user/bob/share/icons/Papirus-Dark
+max-icon-size=32
+max-visible=4
+default-timeout=3000
+
+[urgency=low]
+border-color=#56635f
+
+[urgency=critical]
+border-color=#e57e80
+default-timeout=0

@@ -214,6 +214,12 @@ window-rule {
     draw-border-with-background false
 }
 
+// Hide notifications when sharing the screen.
+layer-rule {
+    match namespace="^notifications$"
+    block-out-from "screencast"
+}
+
 // ---- DMS: delete this section when DMS is gone ----
 
 window-rule {
@@ -249,7 +255,7 @@ binds {
     Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn "dms" "ipc" "call" "lock" "lock"; }
     Mod+Comma hotkey-overlay-title="Settings" { spawn "dms" "ipc" "call" "settings" "focusOrToggle"; }
     Mod+M hotkey-overlay-title="Task Manager" { spawn "dms" "ipc" "call" "processlist" "focusOrToggle"; }
-    Mod+N hotkey-overlay-title="Notification Center" { spawn "dms" "ipc" "call" "notifications" "toggle"; }
+    Mod+N hotkey-overlay-title="Bring Back Last Notification" { spawn "makoctl" "restore"; }
     Mod+Shift+N hotkey-overlay-title="Notepad" { spawn "dms" "ipc" "call" "notepad" "toggle"; }
     Mod+Shift+W hotkey-overlay-title="Create window rule" { spawn "dms" "ipc" "call" "window-rules" "toggle"; }
     Mod+Space hotkey-overlay-title="Application Launcher" { spawn-sh "pkill -x fuzzel || fuzzel"; }

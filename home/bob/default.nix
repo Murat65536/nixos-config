@@ -82,6 +82,7 @@ in
     ./fish.nix
     ./fuzzel.nix
     ./kitty.nix
+    ./mako.nix
     ./niri.nix
     ./nvim.nix
     ./services.nix
