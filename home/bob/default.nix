@@ -60,6 +60,7 @@ in
     ./dev.nix
     ./fish.nix
     ./kitty.nix
+    ./niri.nix
     ./services.nix
     ./super-productivity.nix
   ];
