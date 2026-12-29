@@ -92,6 +92,7 @@ in
     ./nvim.nix
     ./polkit.nix
     ./power-menu.nix
+    ./quickshell.nix
     ./services.nix
     ./super-productivity.nix
     ./wallpaper.nix
