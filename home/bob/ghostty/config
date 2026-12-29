@@ -1,0 +1,28 @@
+# Terminal (Mod+T). Press Ctrl+Shift+, to reload after editing.
+theme = Catppuccin Mocha
+cursor-color = #cba6f7
+font-family = JetBrainsMono Nerd Font
+font-size = 12
+
+window-padding-x = 12
+window-padding-y = 12
+window-decoration = none
+window-theme = ghostty
+gtk-toolbar-style = flat
+resize-overlay = never
+
+# New windows start in the home folder. All of them share one process.
+window-inherit-working-directory = false
+
+# Selecting text copies it, without a popup.
+copy-on-select = clipboard
+app-notifications = no-clipboard-copy
+
+# Other computers may not know Ghostty, so ssh presents it as a common terminal.
+shell-integration-features = ssh-env
+
+# Ctrl+Shift+Q would otherwise quit every window.
+keybind = ctrl+shift+q=close_tab:this
+keybind = ctrl+shift+w=close_surface
+keybind = ctrl+shift+n=new_split:auto
+keybind = ctrl+t=new_tab

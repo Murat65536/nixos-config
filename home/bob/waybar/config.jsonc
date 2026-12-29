@@ -27,14 +27,14 @@
     "tooltip-format-connected": "{device_enumerate}",
     "tooltip-format-enumerate-connected": "{device_alias}",
     "tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
-    "on-click": "niri msg action close-overview; kitty bluetui"
+    "on-click": "niri msg action close-overview; ghostty +new-window -e bluetui"
   },
   "network": {
     "interface": "wlo1",
     "format": "󰤨 {essid}",
     "format-disconnected": "󰤭 offline",
     "tooltip-format": "{signalStrength}%  {ipaddr}",
-    "on-click": "niri msg action close-overview; kitty nmtui"
+    "on-click": "niri msg action close-overview; ghostty +new-window -e nmtui"
   },
   "wireplumber": {
     "format": "󰕾 {volume}%",

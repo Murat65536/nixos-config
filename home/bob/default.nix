@@ -83,7 +83,7 @@ in
     ./dev.nix
     ./fish.nix
     ./fuzzel.nix
-    ./kitty.nix
+    ./ghostty.nix
     ./lock.nix
     ./mako.nix
     ./night-light.nix
@@ -252,7 +252,7 @@ in
         fd
         fuzzel
         fzf
-        kitty
+        ghostty
         libqalculate
         neovim
         ripgrep

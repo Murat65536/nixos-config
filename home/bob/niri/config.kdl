@@ -198,7 +198,6 @@ window-rule {
     match app-id="Alacritty"
     match app-id="zen"
     match app-id="com.mitchellh.ghostty"
-    match app-id="kitty"
     draw-border-with-background false
 }
 window-rule {
@@ -217,7 +216,7 @@ window-rule {
 
 // The task manager needs more than half of the laptop's screen.
 window-rule {
-    match app-id="^btop$"
+    match app-id=r#"^com\.mitchellh\.ghostty$"# title="^btop$"
     open-maximized true
 }
 
@@ -242,12 +241,12 @@ debug {
 // ---- Keybinds ----
 
 binds {
-    Ctrl+Alt+Delete hotkey-overlay-title="Task Manager" { spawn "kitty" "--class=btop" "btop"; }
+    Ctrl+Alt+Delete hotkey-overlay-title="Task Manager" { spawn "ghostty" "+new-window" "--title=btop" "-e" "btop"; }
     Ctrl+Shift+R hotkey-overlay-title="Rename Workspace" { spawn "rename-workspace"; }
     Ctrl+XF86AudioLowerVolume allow-when-locked=true { spawn "playerctl" "volume" "0.03-"; }
     Ctrl+XF86AudioRaiseVolume allow-when-locked=true { spawn "playerctl" "volume" "0.03+"; }
     Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn "swaylock"; }
-    Mod+M hotkey-overlay-title="Task Manager" { spawn "kitty" "--class=btop" "btop"; }
+    Mod+M hotkey-overlay-title="Task Manager" { spawn "ghostty" "+new-window" "--title=btop" "-e" "btop"; }
     Mod+N hotkey-overlay-title="Bring Back Last Notification" { spawn "makoctl" "restore"; }
     Mod+Space hotkey-overlay-title="Application Launcher" { spawn-sh "pkill -x fuzzel || fuzzel"; }
     Mod+V hotkey-overlay-title="Clipboard History" { spawn "clipboard-menu"; }
@@ -365,7 +364,7 @@ binds {
     Print { screenshot; }
     XF86Launch1 { screenshot; }
     Mod+Shift+E { quit; }
-    Mod+T hotkey-overlay-title="Open Terminal" { spawn "kitty"; }
+    Mod+T hotkey-overlay-title="Open Terminal" { spawn "ghostty" "+new-window"; }
     Super+B hotkey-overlay-title="spawn browser" { spawn "helium"; }
     Super+E { spawn "thunar"; }
     Mod+D repeat=false { toggle-overview; }
