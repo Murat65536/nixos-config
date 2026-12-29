@@ -5,6 +5,7 @@
   codex,
   enCroissant,
   equibopWithoutVaapiEncoder,
+  keypeek,
   lightpanda,
   opencode,
   orcaSlicer,
@@ -66,6 +67,8 @@
     claudeCode
     codex
     pi
+    keypeek # on-screen overlay of the Cradio keyboard's active layer
+    ttyper
     jq
     sqlite
     vlc
@@ -88,6 +91,8 @@
     wpilib.wpical
     wpilib.wpilib-utility
   ];
+
+  programs.helium.enable = true;
 
   programs.vscode = {
     enable = true;

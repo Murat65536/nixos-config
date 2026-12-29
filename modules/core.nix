@@ -58,6 +58,10 @@
 
     # REV Robotics STM32 DFU bootloader for firmware flashing/recovery
     SUBSYSTEMS=="usb", ATTR{idVendor}=="0483", ATTR{idProduct}=="df11", MODE:="0666"
+    
+    # Cradio keyboard (KeyPeek overlay), USB then Bluetooth
+    KERNEL=="hidraw*", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="615e", GROUP="input", MODE="0660"
+    KERNEL=="hidraw*", KERNELS=="0005:1D50:615E.*", GROUP="input", MODE="0660"
   '';
 
   programs.fish.enable = true;

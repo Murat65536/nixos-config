@@ -19,8 +19,7 @@ storage, or suspend behavior.
 ## Updates
 
 Update one input at a time and build before switching. Kernel updates can
-require rebasing the patches under `hosts/nixos/patches/linux`; CLIProxyAPI
-updates can require rebasing `patches/cli-proxy-api/suspend-aware.patch`.
+require rebasing the patches under `hosts/nixos/patches/linux`.
 
 ```console
 nix flake update nixpkgs

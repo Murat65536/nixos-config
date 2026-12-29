@@ -18,10 +18,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Updated by `nix flake update`. The suspend-aware refresh patch tracks the
-    # upstream cli-proxy-api selector; rebase it when a CLIProxyAPI bump moves
-    # the patched code.
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    keypeek.url = "github:srwi/keypeek";
+
+    helium-browser = {
+      url = "github:oxcl/nix-flake-helium-browser";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -36,17 +40,12 @@
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
       cyncLights = pkgs.callPackage ./packages/cync-lights { };
-      cliProxyApi = import ./packages/cli-proxy-api.nix {
-        inherit pkgs;
-        llmAgents = inputs.llm-agents;
-      };
       lightpanda = pkgs.callPackage ./packages/lightpanda.nix { };
       revHardwareClient2 = pkgs.callPackage ./packages/rev-hardware-client-2.nix { };
     in
     {
       packages.${system} = {
         cync-lights = cyncLights;
-        cli-proxy-api = cliProxyApi;
         lightpanda = lightpanda;
         rev-hardware-client-2 = revHardwareClient2;
         default = cyncLights;

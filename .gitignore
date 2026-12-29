@@ -3,3 +3,4 @@
 /.direnv
 /.envrc
 *.qcow2
+__pycache__/

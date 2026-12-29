@@ -7,10 +7,7 @@
 let
   system = pkgs.stdenv.hostPlatform.system;
   pkgsUnstable = inputs.nixpkgs-unstable.legacyPackages.${system};
-  cliProxyApi = import ../../packages/cli-proxy-api.nix {
-    inherit pkgs;
-    llmAgents = inputs.llm-agents;
-  };
+  cliProxyApi = inputs.llm-agents.packages.${system}.cli-proxy-api;
   cyncLights = pkgs.callPackage ../../packages/cync-lights { };
   anki = pkgs.symlinkJoin {
     name = "anki";
@@ -45,6 +42,28 @@ let
   codex = inputs.llm-agents.packages.${system}.codex;
   pi = inputs.llm-agents.packages.${system}.pi;
   orcaSlicer = pkgsUnstable.orca-slicer;
+  # KeyPeek's Bluetooth scan waits two minutes for connected devices that never
+  # list their GATT services, such as headphones. Use the UUIDs BlueZ already has.
+  # Drop this once bluest is fixed upstream (connected_devices_with_services).
+  bluest = pkgs.applyPatches {
+    src = pkgs.fetchCrate {
+      pname = "bluest";
+      version = "0.6.9";
+      hash = "sha256-8MMVeC/Zu7U+Ojr+fX3jJP4znvwxWY1TN4j6qDXDW2o=";
+    };
+    postPatch = ''
+      substituteInPlace src/bluer/adapter.rs \
+        --replace-fail 'for service in device.0.inner.services().await?' \
+          'for uuid in device.0.inner.uuids().await?.unwrap_or_default()' \
+        --replace-fail 'services.contains(&service.uuid().await?)' 'services.contains(&uuid)'
+    '';
+  };
+  keypeek = inputs.keypeek.packages.${system}.default.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      printf '\n[patch.crates-io]\nbluest = { path = "%s" }\n' ${bluest} >> Cargo.toml
+      sed -i '/^name = "bluest"$/,/^dependencies/{/^source/d;/^checksum/d}' Cargo.lock
+    '';
+  });
 
   equibopWithoutVaapiEncoder = pkgs.equibop.overrideAttrs (old: {
     postFixup = (old.postFixup or "") + ''
@@ -55,8 +74,10 @@ let
 in
 {
   imports = [
+    inputs.helium-browser.homeModules.default
     ./activitywatch.nix
     ./apps.nix
+    ./competitive-programming.nix
     ./dev.nix
     ./fish.nix
     ./kitty.nix
@@ -252,6 +273,7 @@ in
       cyncLights
       enCroissant
       equibopWithoutVaapiEncoder
+      keypeek
       lightpanda
       opencode
       orcaSlicer

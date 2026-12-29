@@ -39,6 +39,7 @@
     temurin-bin-17
     zig
     typst
+    figma-linux
     (texlive.withPackages (
       ps: with ps; [
         scheme-medium
