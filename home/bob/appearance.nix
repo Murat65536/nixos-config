@@ -1,4 +1,4 @@
-# Icons and colors for GTK apps, and btop's theme.
+# Icons and colors for GTK apps, btop's theme and fastfetch.
 { config, pkgs, ... }:
 
 let
@@ -9,6 +9,13 @@ let
     variant = "mocha";
     themeList = [ "btop" ];
   };
+  # The NixOS snowflake with its blues swapped for Catppuccin's purples, and the
+  # empty space above and below it cut off.
+  snowflake = pkgs.runCommand "catppuccin-snowflake.png" { nativeBuildInputs = [ pkgs.librsvg ]; } ''
+    sed -E 's/#(699ad7|7eb1dd|7ebae4)/#b4befe/g; s/#(415e9a|4a6baf|5277c3)/#cba6f7/g' \
+      ${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg > logo.svg
+    rsvg-convert -h 512 --page-width 512 --page-height 446 --top=-33 logo.svg -o $out
+  '';
 in
 {
   gtk = {
@@ -23,5 +30,7 @@ in
     # btop writes to this file when settings change in the app.
     "btop/btop.conf".source = link "btop/btop.conf";
     "btop/themes/catppuccin_mocha.theme".source = "${catppuccin}/btop/catppuccin_mocha.theme";
+    "fastfetch/config.jsonc".source = link "fastfetch/config.jsonc";
+    "fastfetch/logo.png".source = snowflake;
   };
 }
