@@ -13,6 +13,7 @@ resize-overlay = never
 
 # New windows start in the home folder. All of them share one process.
 window-inherit-working-directory = false
+quit-after-last-window-closed = false
 
 # Selecting text copies it, without a popup.
 copy-on-select = clipboard

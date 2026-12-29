@@ -255,7 +255,6 @@ in
         fd
         fuzzel
         fzf
-        ghostty
         libqalculate
         neovim
         ripgrep

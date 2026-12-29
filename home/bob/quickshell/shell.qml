@@ -14,19 +14,21 @@ ShellRoot {
   property int percent
   property bool muted
   property string screen // Empty means every screen.
+  property bool shown
 
   function show(icon, percent, muted, screen = "") {
     root.icon = icon;
     root.percent = percent;
     root.muted = muted;
     root.screen = screen;
-    popup.restart();
+    root.shown = true;
+    hide.restart();
   }
 
-  // The popup is visible while this runs.
   Timer {
-    id: popup
+    id: hide
     interval: 1000
+    onTriggered: root.shown = false
   }
 
   // Volume
@@ -48,9 +50,12 @@ ShellRoot {
     objects: [root.speaker, root.microphone]
   }
 
-  function showSpeaker(volume = root.speaker.audio.volume) {
+  function speakerPercent() {
+    return Math.round(root.speaker.audio.volume * 100);
+  }
+
+  function showSpeaker(percent = root.speakerPercent()) {
     const muted = root.speaker.audio.muted;
-    const percent = Math.round(volume * 100);
     const icon = muted || percent === 0 ? "󰝟" : percent <= 33 ? "󰕿" : percent <= 66 ? "󰖀" : "󰕾";
     if (!settling.running)
       show(icon, percent, muted);
@@ -59,6 +64,8 @@ ShellRoot {
   Connections {
     target: root.speaker?.audio ?? null
     function onVolumesChanged() {
+      if (root.speakerPercent() !== headset.percent)
+        changedHere.restart();
       root.showSpeaker();
     }
     function onMutedChanged() {
@@ -69,15 +76,26 @@ ShellRoot {
   // PipeWire waits until 200 ms after the last press of a Bluetooth headset's volume buttons,
   // so this listens to the headset directly.
   Process {
+    id: headset
+    property int percent: -1
     running: true
     command: ["gdbus", "monitor", "--system", "--dest", "org.bluez"]
     stdout: SplitParser {
       onRead: line => {
         const volume = line.match(/MediaTransport1.*'Volume': <uint16 (\d+)>/)?.[1];
-        if (volume && root.speaker?.audio && root.speaker.name.startsWith("bluez"))
-          root.showSpeaker(volume / 127);
+        if (!volume || changedHere.running || !root.speaker?.audio || !root.speaker.name.startsWith("bluez"))
+          return;
+        percent = Math.round(100 * volume / 127);
+        root.showSpeaker(percent);
       }
     }
+  }
+
+  // The headset also repeats changes made on this computer, a little late. Showing those would
+  // make the number jump back.
+  Timer {
+    id: changedHere
+    interval: 500
   }
 
   // Apps adjust the microphone's volume by themselves, so only muting it shows the popup.
@@ -203,11 +221,11 @@ ShellRoot {
         stdout: StdioCollector {
           onStreamFinished: {
             // Such as "VCP 10 C 16 100"
-            const [current, max] = text.trim().split(" ").slice(3).map(Number);
-            if (!max)
+            const reply = text.trim().split(" ");
+            if (reply.length !== 5)
               return;
-            monitor.max = max;
-            monitor.brightness = monitor.sent = Math.round(100 * current / max);
+            monitor.max = Number(reply[4]);
+            monitor.brightness = monitor.sent = Math.round(100 * reply[3] / reply[4]);
           }
         }
       }
@@ -227,7 +245,7 @@ ShellRoot {
     PanelWindow {
       required property var modelData
       screen: modelData
-      visible: popup.running && (!root.screen || root.screen === modelData.name)
+      visible: root.shown && (!root.screen || root.screen === modelData.name)
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "osd"
       exclusionMode: ExclusionMode.Ignore
