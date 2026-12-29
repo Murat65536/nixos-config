@@ -7,12 +7,17 @@
   "on-sigusr1": "show",
   "on-sigusr2": "hide",
 
-  "modules-center": ["clock"],
+  "modules-center": ["clock", "custom/weather"],
   "modules-right": ["tray", "bluetooth", "network", "wireplumber", "battery"],
 
   "clock": {
     "format": "{:%a %b %d  %I:%M %p}",
     "tooltip-format": "<tt>{calendar}</tt>"
+  },
+  "custom/weather": {
+    "exec": "bar-weather",
+    "return-type": "json",
+    "interval": 900
   },
   "tray": {
     "icon-size": 16,
@@ -23,23 +28,21 @@
     "format-connected": "󰂱 {device_alias}",
     "format-off": "󰂲 off",
     "format-disabled": "󰂲 off",
-    "tooltip-format": "Nothing connected",
-    "tooltip-format-connected": "{device_enumerate}",
-    "tooltip-format-enumerate-connected": "{device_alias}",
-    "tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
-    "on-click": "niri msg action close-overview; ghostty +new-window -e bluetui"
+    "tooltip": false,
+    "on-click": "bluetooth-menu"
   },
   "network": {
     "interface": "wlo1",
     "format": "󰤨 {essid}",
     "format-disconnected": "󰤭 offline",
-    "tooltip-format": "{signalStrength}%  {ipaddr}",
-    "on-click": "niri msg action close-overview; ghostty +new-window -e nmtui"
+    "tooltip": false,
+    "on-click": "wifi-menu"
   },
   "wireplumber": {
     "format": "󰕾 {volume}%",
     "format-muted": "󰝟 {volume}%",
-    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    "tooltip": false,
+    "on-click": "sound-menu"
   },
   "battery": {
     "bat": "BAT0",
