@@ -95,6 +95,7 @@ in
     ./super-productivity.nix
     ./wallpaper.nix
     ./waybar.nix
+    ./yazi.nix
   ];
 
   home = {

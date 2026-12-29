@@ -55,7 +55,6 @@
     cloudflare-warp.enable = true;
     gvfs.enable = true;
     udisks2.enable = true;
-    tumbler.enable = true;
     printing.enable = true;
     avahi = {
       enable = true;
@@ -65,14 +64,6 @@
       HandleLidSwitch = "ignore";
       HandleLidSwitchExternalPower = "ignore";
     };
-  };
-
-  programs.thunar = {
-    enable = true;
-    plugins = with pkgs; [
-      thunar-archive-plugin
-      thunar-volman
-    ];
   };
 
   hardware = {

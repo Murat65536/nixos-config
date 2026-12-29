@@ -366,7 +366,7 @@ binds {
     Mod+Shift+E { quit; }
     Mod+T hotkey-overlay-title="Open Terminal" { spawn "ghostty" "+new-window"; }
     Super+B hotkey-overlay-title="spawn browser" { spawn "helium"; }
-    Super+E { spawn "thunar"; }
+    Super+E hotkey-overlay-title="Files" { spawn "ghostty" "+new-window" "-e" "yazi"; }
     Mod+D repeat=false { toggle-overview; }
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
     Mod+Shift+Slash { show-hotkey-overlay; }

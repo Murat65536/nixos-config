@@ -1,0 +1,11 @@
+# Added to Yazi's own keys. Press ~ in Yazi to see all of them.
+[mgr]
+prepend_keymap = [
+  { on = "u", run = "plugin restore", desc = "Undo the last delete" },
+  { on = "U", run = "plugin restore -- --interactive", desc = "Restore older deleted files" },
+  { on = "C", run = "plugin compress", desc = "Compress selected files" },
+  { on = "M", run = "shell --orphan 'ripdrag --all --and-exit %s'", desc = "Drag selected files with the mouse" },
+  { on = "E", run = [ "cd ~", "shell 'udiskie-umount --detach /run/media/$USER/*'" ], desc = "Eject USB drives" },
+  { on = [ "g", "u" ], run = "cd /run/media/bob", desc = "Go to USB drives" },
+  { on = [ "g", "p" ], run = "cd ~/programs", desc = "Go ~/programs" },
+]

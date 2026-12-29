@@ -1,0 +1,48 @@
+# Catppuccin Mocha. Colors not set here come from Ghostty, which uses it too.
+[mgr]
+cwd = { fg = "#cba6f7" }
+border_style = { fg = "#45475a" }
+
+[indicator]
+parent = { bg = "#45475a" }
+current = { bg = "#45475a" }
+preview = { bg = "#45475a" }
+padding = { open = "", close = "" }
+
+[tabs]
+active = { fg = "#1e1e2e", bg = "#cba6f7" }
+inactive = { fg = "#cdd6f4", bg = "#45475a" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#1e1e2e", bg = "#cba6f7", bold = true }
+normal_alt = { fg = "#cdd6f4", bg = "#45475a" }
+select_main = { fg = "#1e1e2e", bg = "#f9e2af", bold = true }
+select_alt = { fg = "#cdd6f4", bg = "#45475a" }
+unset_main = { fg = "#1e1e2e", bg = "#f38ba8", bold = true }
+unset_alt = { fg = "#cdd6f4", bg = "#45475a" }
+
+[status]
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+[confirm]
+border = { fg = "#cba6f7" }
+title = { fg = "#cba6f7" }
+
+[spot]
+border = { fg = "#cba6f7" }
+title = { fg = "#cba6f7" }
+
+[pick]
+border = { fg = "#cba6f7" }
+
+[input]
+border = { fg = "#cba6f7" }
+
+[cmp]
+border = { fg = "#cba6f7" }
+
+[tasks]
+border = { fg = "#cba6f7" }

@@ -1,0 +1,24 @@
+# File manager (Super+E). Changes show the next time it opens.
+[mgr]
+show_hidden = true
+sort_by = "mtime"
+sort_reverse = true
+
+[plugin]
+prepend_preloaders = [
+  { url = "*.{3d,3ds,3mf,ac3d,acc,amf,ase,ask,assbin,b3d,blend,bsp,cob,dae,dxf,enff,fbx,glb,gltf,hmp,ifc,ifczip,iqm,irr,irrmesh,lwo,lws,lxo,md2,md3,md5mesh,mdc,mesh,mesh.xml,ms3d,ndo,nff,obj,off,ogex,ply,pmx,q3o,q3s,sib,smd,step,stl,stp,ter,vrm,x3d,x3db,xgl,zae,zgl}", run = "dcat" },
+]
+prepend_previewers = [
+  { url = "*.{3d,3ds,3mf,ac3d,acc,amf,ase,ask,assbin,b3d,blend,bsp,cob,dae,dxf,enff,fbx,glb,gltf,hmp,ifc,ifczip,iqm,irr,irrmesh,lwo,lws,lxo,md2,md3,md5mesh,mdc,mesh,mesh.xml,ms3d,ndo,nff,obj,off,ogex,ply,pmx,q3o,q3s,sib,smd,step,stl,stp,ter,vrm,x3d,x3db,xgl,zae,zgl}", run = "dcat" },
+]
+
+[opener]
+edit = [{ run = "nvim %s", block = true, desc = "Neovim", for = "unix" }]
+dcat = [
+  { run = 'dcat %s1 || { echo "Press enter to exit"; read _; }', block = true, desc = "View in dcat", for = "unix" },
+]
+
+[open]
+prepend_rules = [
+  { url = "*.{3d,3ds,3mf,ac3d,acc,amf,ase,ask,assbin,b3d,blend,bsp,cob,dae,dxf,enff,fbx,glb,gltf,hmp,ifc,ifczip,iqm,irr,irrmesh,lwo,lws,lxo,md2,md3,md5mesh,mdc,mesh,mesh.xml,ms3d,ndo,nff,obj,off,ogex,ply,pmx,q3o,q3s,sib,smd,step,stl,stp,ter,vrm,x3d,x3db,xgl,zae,zgl}", use = [ "dcat", "edit", "reveal" ] },
+]
