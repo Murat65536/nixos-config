@@ -87,6 +87,7 @@ in
     ./nvim.nix
     ./services.nix
     ./super-productivity.nix
+    ./waybar.nix
   ];
 
   home = {

@@ -1,0 +1,40 @@
+// The bar that shows in niri's overview. waybar.nix sends the show and hide signals.
+// Apply changes with: systemctl --user restart waybar
+{
+  "layer": "top",
+  "exclusive": false, // float, so windows keep the full screen height
+  "start_hidden": true,
+  "on-sigusr1": "show",
+  "on-sigusr2": "hide",
+
+  "modules-center": ["clock"],
+  "modules-right": ["tray", "network", "wireplumber", "battery"],
+
+  "clock": {
+    "format": "{:%a %b %d  %I:%M %p}",
+    "tooltip-format": "<tt>{calendar}</tt>"
+  },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 12
+  },
+  "network": {
+    "interface": "wlo1",
+    "format": "󰤨 {essid}",
+    "format-disconnected": "󰤭 offline",
+    "tooltip-format": "{signalStrength}%  {ipaddr}",
+    "on-click": "niri msg action close-overview; kitty nmtui"
+  },
+  "wireplumber": {
+    "format": "󰕾 {volume}%",
+    "format-muted": "󰝟 {volume}%",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+  "battery": {
+    "bat": "BAT0",
+    "states": { "low": 20 },
+    "format": "󰁹 {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-plugged": "󰚥 {capacity}%"
+  }
+}
