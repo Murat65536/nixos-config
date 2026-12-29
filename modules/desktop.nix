@@ -50,6 +50,7 @@
 
   services = {
     upower.enable = true;
+    power-profiles-daemon.enable = true;
     flatpak.enable = true;
     cloudflare-warp.enable = true;
     gvfs.enable = true;
@@ -117,6 +118,7 @@
     after = [ "mako.service" ];
     partOf = [ "mako.service" ];
     environment = {
+      DMS_DISABLE_POLKIT = "1"; # home/bob/polkit.nix handles the prompts
       QS_ICON_THEME = "Papirus";
       QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
       QT_QPA_PLATFORMTHEME_QT6 = "xdgdesktopportal";

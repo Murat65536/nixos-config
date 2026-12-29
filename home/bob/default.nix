@@ -84,10 +84,12 @@ in
     ./fish.nix
     ./fuzzel.nix
     ./kitty.nix
+    ./lock.nix
     ./mako.nix
     ./night-light.nix
     ./niri.nix
     ./nvim.nix
+    ./polkit.nix
     ./power-menu.nix
     ./services.nix
     ./super-productivity.nix

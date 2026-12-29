@@ -1,0 +1,31 @@
+# A plain screen. The ring appears while typing the password.
+ignore-empty-password
+color=2d353b
+font=JetBrainsMono Nerd Font
+indicator-radius=80
+indicator-thickness=6
+
+inside-color=2d353b
+inside-clear-color=2d353b
+inside-caps-lock-color=2d353b
+inside-ver-color=2d353b
+inside-wrong-color=2d353b
+
+ring-color=56635f
+ring-clear-color=56635f
+ring-caps-lock-color=56635f
+ring-ver-color=a7c080
+ring-wrong-color=e57e80
+key-hl-color=a7c080
+bs-hl-color=e57e80
+caps-lock-key-hl-color=a7c080
+caps-lock-bs-hl-color=e57e80
+
+line-uses-inside
+separator-color=00000000
+
+text-color=d3c6aa
+text-clear-color=d3c6aa
+text-caps-lock-color=d3c6aa
+text-ver-color=a7c080
+text-wrong-color=e57e80
