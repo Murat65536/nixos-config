@@ -72,13 +72,12 @@ vim.opt.rtp:prepend(lazypath)
 -- Setup lazy.nvim
 require("lazy").setup({
 	{
-		"AvengeMedia/base46",
-		branch = "v3.0",
+		"catppuccin/nvim",
+		name = "catppuccin",
 		lazy = false,
 		priority = 1000,
 		config = function()
-			require("base46").setup({})
-			vim.cmd.colorscheme("forest")
+			vim.cmd.colorscheme("catppuccin-mocha")
 		end,
 	},
 	{

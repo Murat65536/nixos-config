@@ -1,31 +1,32 @@
-# A plain screen. The ring appears while typing the password.
+# The wallpaper. The ring appears while typing the password.
 ignore-empty-password
-color=2d353b
+image=~/Pictures/Wallpapers/forest-catppuccin.png
+color=1e1e2e
 font=JetBrainsMono Nerd Font
 indicator-radius=80
 indicator-thickness=6
 
-inside-color=2d353b
-inside-clear-color=2d353b
-inside-caps-lock-color=2d353b
-inside-ver-color=2d353b
-inside-wrong-color=2d353b
+inside-color=1e1e2e
+inside-clear-color=1e1e2e
+inside-caps-lock-color=1e1e2e
+inside-ver-color=1e1e2e
+inside-wrong-color=1e1e2e
 
-ring-color=56635f
-ring-clear-color=56635f
-ring-caps-lock-color=56635f
-ring-ver-color=a7c080
-ring-wrong-color=e57e80
-key-hl-color=a7c080
-bs-hl-color=e57e80
-caps-lock-key-hl-color=a7c080
-caps-lock-bs-hl-color=e57e80
+ring-color=45475a
+ring-clear-color=45475a
+ring-caps-lock-color=45475a
+ring-ver-color=cba6f7
+ring-wrong-color=f38ba8
+key-hl-color=cba6f7
+bs-hl-color=f38ba8
+caps-lock-key-hl-color=cba6f7
+caps-lock-bs-hl-color=f38ba8
 
 line-uses-inside
 separator-color=00000000
 
-text-color=d3c6aa
-text-clear-color=d3c6aa
-text-caps-lock-color=d3c6aa
-text-ver-color=a7c080
-text-wrong-color=e57e80
+text-color=cdd6f4
+text-clear-color=cdd6f4
+text-caps-lock-color=cdd6f4
+text-ver-color=cba6f7
+text-wrong-color=f38ba8

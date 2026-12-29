@@ -93,6 +93,7 @@ in
     ./power-menu.nix
     ./services.nix
     ./super-productivity.nix
+    ./wallpaper.nix
     ./waybar.nix
   ];
 

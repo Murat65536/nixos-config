@@ -3,6 +3,7 @@
 {
   xdg.configFile."kitty/kitty.conf".text = ''
     # Font Configuration
+    font_family JetBrainsMono Nerd Font
     font_size 12.0
 
     # Window Configuration
@@ -46,39 +47,39 @@
     # Shell integration
     shell_integration enabled
 
-    # Colors (Everforest)
-    foreground #d3c6aa
-    background #2d353b
-    cursor #a7c080
-    cursor_text_color #232a2e
-    selection_foreground #232a2e
-    selection_background #7fbbb3
-    url_color #a7c080
-    active_border_color #a7c080
-    inactive_border_color #2d353b
+    # Colors (Catppuccin Mocha)
+    foreground #cdd6f4
+    background #1e1e2e
+    cursor #cba6f7
+    cursor_text_color #1e1e2e
+    selection_foreground #cdd6f4
+    selection_background #45475a
+    url_color #cba6f7
+    active_border_color #cba6f7
+    inactive_border_color #1e1e2e
 
-    tab_bar_background #2d353b
-    tab_bar_margin_color #2d353b
-    active_tab_foreground #232a2e
-    active_tab_background #a7c080
-    inactive_tab_foreground #d3c6aa
-    inactive_tab_background #2d353b
+    tab_bar_background #1e1e2e
+    tab_bar_margin_color #1e1e2e
+    active_tab_foreground #181825
+    active_tab_background #cba6f7
+    inactive_tab_foreground #cdd6f4
+    inactive_tab_background #1e1e2e
 
-    color0 #232a2e
-    color1 #dc7763
-    color2 #67c060
-    color3 #f0dd6b
-    color4 #99b66d
-    color5 #6c8446
-    color6 #a7c080
-    color7 #c4c9bd
-    color8 #595c53
-    color9 #ffaf9f
-    color10 #9ce695
-    color11 #fff2a5
-    color12 #bbd397
-    color13 #e2f9bf
-    color14 #f0ffd8
-    color15 #fcfff8
+    color0 #45475a
+    color1 #f38ba8
+    color2 #a6e3a1
+    color3 #f9e2af
+    color4 #89b4fa
+    color5 #f5c2e7
+    color6 #94e2d5
+    color7 #bac2de
+    color8 #585b70
+    color9 #f38ba8
+    color10 #a6e3a1
+    color11 #f9e2af
+    color12 #89b4fa
+    color13 #f5c2e7
+    color14 #94e2d5
+    color15 #a6adc8
   '';
 }

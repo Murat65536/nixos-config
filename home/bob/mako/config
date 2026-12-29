@@ -7,18 +7,18 @@ margin=4
 padding=10,12
 border-size=2
 border-radius=0
-background-color=#2d353b
-text-color=#d3c6aa
-border-color=#a7c080
-progress-color=over #475258
+background-color=#1e1e2e
+text-color=#cdd6f4
+border-color=#cba6f7
+progress-color=over #45475a
 icon-path=/etc/profiles/per-user/bob/share/icons/Papirus-Dark
 max-icon-size=32
 max-visible=4
 default-timeout=3000
 
 [urgency=low]
-border-color=#56635f
+border-color=#45475a
 
 [urgency=critical]
-border-color=#e57e80
+border-color=#f38ba8
 default-timeout=0

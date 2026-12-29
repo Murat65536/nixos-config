@@ -60,10 +60,10 @@ input {
     }
 }
 
-// ---- Layout and colors (Everforest) ----
+// ---- Layout and colors (Catppuccin Mocha) ----
 
 layout {
-    gaps 4
+    gaps 8
     background-color "transparent"
     center-focused-column "never"
     default-column-width { proportion 0.5; }
@@ -82,24 +82,24 @@ layout {
 
     focus-ring {
         width 2
-        active-color   "#a7c080"
-        inactive-color "#56635f"
-        urgent-color   "#e57e80"
+        active-color   "#cba6f7"
+        inactive-color "#45475a"
+        urgent-color   "#f38ba8"
     }
 
     tab-indicator {
-        active-color   "#a7c080"
-        inactive-color "#56635f"
-        urgent-color   "#e57e80"
+        active-color   "#cba6f7"
+        inactive-color "#45475a"
+        urgent-color   "#f38ba8"
     }
 
     insert-hint {
-        color "#a7c08080"
+        color "#cba6f780"
     }
 }
 
 overview {
-    backdrop-color "#143b26" // also the wallpaper, since workspaces are transparent
+    backdrop-color "#11111b"
     workspace-shadow {
         off
     }
@@ -109,8 +109,8 @@ overview {
 recent-windows {
     highlight {
         corner-radius 0
-        active-color "#6c8446"
-        urgent-color "#e57e80"
+        active-color "#cba6f7"
+        urgent-color "#f38ba8"
     }
     binds {
         Alt+Tab         { next-window scope="output"; }
@@ -219,6 +219,12 @@ window-rule {
 window-rule {
     match app-id="^btop$"
     open-maximized true
+}
+
+// Keep the wallpaper still behind the workspaces, and visible in the overview.
+layer-rule {
+    match namespace="^wallpaper$"
+    place-within-backdrop true
 }
 
 // Hide notifications when sharing the screen.
