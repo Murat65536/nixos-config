@@ -78,6 +78,7 @@ in
     ./activitywatch.nix
     ./apps.nix
     ./battery.nix
+    ./clipboard.nix
     ./competitive-programming.nix
     ./dev.nix
     ./fish.nix
@@ -87,6 +88,7 @@ in
     ./night-light.nix
     ./niri.nix
     ./nvim.nix
+    ./power-menu.nix
     ./services.nix
     ./super-productivity.nix
     ./waybar.nix
