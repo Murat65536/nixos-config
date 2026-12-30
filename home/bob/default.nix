@@ -76,6 +76,7 @@ in
   imports = [
     inputs.helium-browser.homeModules.default
     ./activitywatch.nix
+    ./anki.nix
     ./appearance.nix
     ./apps.nix
     ./battery.nix
