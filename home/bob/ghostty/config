@@ -27,3 +27,6 @@ keybind = ctrl+shift+q=close_tab:this
 keybind = ctrl+shift+w=close_surface
 keybind = ctrl+shift+n=new_split:auto
 keybind = ctrl+t=new_tab
+
+# Leave this key to the programs in the terminal, instead of going fullscreen.
+keybind = ctrl+enter=unbind
