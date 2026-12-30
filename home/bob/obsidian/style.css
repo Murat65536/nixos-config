@@ -1,0 +1,58 @@
+/* Catppuccin Mocha for Obsidian: dark purple, square corners, few elements. */
+.theme-dark {
+  --color-base-00: #1e1e2e;
+  --color-base-05: #181825;
+  --color-base-10: #181825;
+  --color-base-20: #181825;
+  --color-base-25: #313244;
+  --color-base-30: #313244;
+  --color-base-35: #45475a;
+  --color-base-40: #585b70;
+  --color-base-50: #6c7086;
+  --color-base-60: #7f849c;
+  --color-base-70: #a6adc8;
+  --color-base-100: #cdd6f4;
+
+  --color-red: #f38ba8;
+  --color-orange: #fab387;
+  --color-yellow: #f9e2af;
+  --color-green: #a6e3a1;
+  --color-cyan: #94e2d5;
+  --color-blue: #89b4fa;
+  --color-purple: #cba6f7;
+  --color-pink: #f5c2e7;
+
+  /* #cba6f7, and a lighter one for hovering */
+  --accent-h: 267;
+  --accent-s: 84%;
+  --accent-l: 81%;
+  --color-accent-1: #cba6f7;
+  --color-accent-2: #b4befe;
+  --text-on-accent: #1e1e2e;
+  --caret-color: #cba6f7;
+  --nav-item-color-active: #cba6f7;
+  --text-highlight-bg: #cba6f74d;
+
+  --graph-node: #cba6f7;
+  --graph-node-unresolved: #585b70;
+  --graph-node-focused: #cdd6f4;
+}
+
+body {
+  --font-monospace-theme: "JetBrainsMono Nerd Font";
+
+  --radius-s: 0;
+  --radius-m: 0;
+  --radius-l: 0;
+  --radius-xl: 0;
+  --input-radius: 0;
+  --tab-curve: 0;
+  --tab-radius-active: 0;
+  --tag-radius: 0;
+  --pill-radius: 0;
+  --hotkey-radius: 0;
+}
+
+.status-bar {
+  display: none;
+}

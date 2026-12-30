@@ -1,4 +1,4 @@
-# Icons and colors for GTK apps, btop's theme and fastfetch.
+# Icons and colors for GTK apps, btop's theme, fastfetch and Obsidian.
 { config, pkgs, ... }:
 
 let
@@ -33,4 +33,7 @@ in
     "fastfetch/config.jsonc".source = link "fastfetch/config.jsonc";
     "fastfetch/logo.png".source = snowflake;
   };
+
+  # Turned on in Obsidian under Appearance > CSS snippets. Edits show after "Reload app without saving".
+  home.file."Obsidian Vault/.obsidian/snippets/catppuccin.css".source = link "obsidian/style.css";
 }
