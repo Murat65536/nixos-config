@@ -93,22 +93,37 @@ let
     esac
   '';
 
-  # Speakers and headphones. Choosing one plays the sound there.
+  # Speakers and headphones, which each keep their own volume. Choosing one plays
+  # the sound there.
   soundMenu = barItem "sound-menu" [ pkgs.jq ] ''
+    # Lines such as "55 󰄬 Speaker  40%", with a check mark for the current one.
     mapfile -t outputs < <(pw-dump | jq -r '
       (first(.[].metadata[]? | select(.key == "default.audio.sink")).value.name // "") as $current
-      | .[] | select(.info.props["media.class"]? == "Audio/Sink") | .id as $id | .info.props
-      | "\($id) \(if ."node.name" == $current then "󰄬" else " " end) \(."device.profile.description" // ."node.description")"
+      | .[] | select(.info.props["media.class"]? == "Audio/Sink") | .id as $id
+      | first(.info.params.Props[] | select(has("mute"))) as $sound | .info.props
+      | (."device.profile.description" // ."node.description" | sub(" Output$"; "")) as $name
+      | (if $sound.mute then "muted" else "\($sound.channelVolumes | max | cbrt * 100 | round)%" end) as $volume
+      | "\($id) \(if ."node.name" == $current then "󰄬" else " " end) \($name)  \($volume)"
     ')
-    mute="Mute"
-    [[ $(wpctl get-volume @DEFAULT_AUDIO_SINK@) == *MUTED* ]] && mute="Unmute"
 
-    choice=$(printf "%s\n" "''${outputs[@]#* }" "  $mute" | bar-menu) || exit 0
-    if [ "$choice" = "''${#outputs[@]}" ]; then
-      wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
-    else
-      wpctl set-default "''${outputs[choice]%% *}"
-    fi
+    mute="Mute"
+    others=()
+    for output in "''${outputs[@]}"; do
+      case $output in
+        *" 󰄬 "*"  muted") mute="Unmute" ;;
+        *" 󰄬 "* | *"  muted") ;;
+        *) others+=("''${output%% *}") ;;
+      esac
+    done
+    actions=("  $mute")
+    [ "''${#others[@]}" -gt 0 ] && actions+=("  Mute the others")
+
+    choice=$(printf "%s\n" "''${outputs[@]#* }" "''${actions[@]}" | bar-menu) || exit 0
+    case $((choice - ''${#outputs[@]})) in
+      0) wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+      1) for id in "''${others[@]}"; do wpctl set-mute "$id" 1; done ;;
+      *) wpctl set-default "''${outputs[choice]%% *}" ;;
+    esac
   '';
 
   # The strongest networks. Choosing one connects to it.

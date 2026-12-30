@@ -93,6 +93,14 @@
     };
   };
 
+  # If headphones disconnect while playing, mute the speakers instead of playing there.
+  services.pipewire.wireplumber.extraConfig."20-mute-on-disconnect" = {
+    "wireplumber.settings" = {
+      "device.routes.mute-on-alsa-playback-removed" = true;
+      "device.routes.mute-on-bluetooth-playback-removed" = true;
+    };
+  };
+
   environment.sessionVariables = {
     QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
     QT_QPA_PLATFORMTHEME_QT6 = "xdgdesktopportal";
