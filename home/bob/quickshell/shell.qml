@@ -91,6 +91,16 @@ ShellRoot {
     }
   }
 
+  // The light on the mute key. On its own it only follows the laptop's speakers, so this makes
+  // it follow whichever output is in use.
+  readonly property bool speakerMuted: root.speaker?.audio?.muted ?? false
+  onSpeakerMutedChanged: setMuteLight()
+  Component.onCompleted: setMuteLight() // Turning the light off also stops it following the speakers.
+
+  function setMuteLight() {
+    Quickshell.execDetached(["brightnessctl", "--quiet", "--class=leds", "--device=hda::mute", "set", root.speakerMuted ? "1" : "0"]);
+  }
+
   // The headset also repeats changes made on this computer, a little late. Showing those would
   // make the number jump back.
   Timer {

@@ -11,6 +11,8 @@
     gitCredentialHelper.enable = true;
   };
 
+  programs.blood.enable = true;
+
   # Let meson/pkg-config and the compiler find the C libraries installed below (dcat).
   # vk_enum_string_helper.h (vulkan-utility-libraries) has no .pc file, hence CPATH.
   home.sessionVariables = {

@@ -16,6 +16,26 @@
         "type": "github"
       }
     },
+    "blood-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798666175,
+        "narHash": "sha256-wUhm6GoTk3QqMN7jWy+ETT30iJ5NRvUJSC0PiBQrR2Y=",
+        "owner": "grisetio",
+        "repo": "blood-nix",
+        "rev": "06963999ff090ad0bbe278b5c8b381f9b06e3e0e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "grisetio",
+        "repo": "blood-nix",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -395,6 +415,7 @@
     },
     "root": {
       "inputs": {
+        "blood-nix": "blood-nix",
         "frc-nix": "frc-nix",
         "helium-browser": "helium-browser",
         "home-manager": "home-manager",

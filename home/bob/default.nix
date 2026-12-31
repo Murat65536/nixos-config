@@ -8,6 +8,7 @@ let
   system = pkgs.stdenv.hostPlatform.system;
   pkgsUnstable = inputs.nixpkgs-unstable.legacyPackages.${system};
   cliProxyApi = inputs.llm-agents.packages.${system}.cli-proxy-api;
+  bloodshot = pkgs.callPackage ../../packages/bloodshot.nix { };
   cyncLights = pkgs.callPackage ../../packages/cync-lights { };
   anki = pkgs.symlinkJoin {
     name = "anki";
@@ -75,6 +76,7 @@ in
 {
   imports = [
     inputs.helium-browser.homeModules.default
+    inputs.blood-nix.homeManagerModules.default
     ./activitywatch.nix
     ./anki.nix
     ./appearance.nix
@@ -281,6 +283,7 @@ in
   _module.args = {
     inherit
       anki
+      bloodshot
       claudeCode
       cliProxyApi
       codex

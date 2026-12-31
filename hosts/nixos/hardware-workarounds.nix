@@ -21,10 +21,6 @@
       patch = ./patches/linux/acpi-systemcmos-root-handler.patch;
     }
     {
-      name = "amd-pmc-rtc-wake-fallback";
-      patch = ./patches/linux/amd-pmc-rtc-fallback.patch;
-    }
-    {
       name = "amd-pmc-hp-nvme-smi-quirk";
       patch = ./patches/linux/amd-pmc-hp-nvme-smi-quirk.patch;
     }

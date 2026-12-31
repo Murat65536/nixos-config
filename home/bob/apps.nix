@@ -1,6 +1,7 @@
 {
   pkgs,
   anki,
+  bloodshot,
   claudeCode,
   codex,
   enCroissant,
@@ -32,6 +33,7 @@
     orcaSlicer
     ffmpeg
     imagemagick
+    bloodshot
     vhs
     tmux
     asciinema

@@ -254,6 +254,17 @@ require("lazy").setup({
 				typescriptreact = { "prettierd", "prettier", stop_after_first = true },
 				zig = { "zigfmt" },
 			},
+			formatters = {
+				-- 4 spaces, unless the project has its own .clang-format.
+				clang_format = {
+					prepend_args = function(_, ctx)
+						if vim.fs.root(ctx.dirname, { ".clang-format", "_clang-format" }) then
+							return {}
+						end
+						return { "--style={BasedOnStyle: LLVM, IndentWidth: 4, AccessModifierOffset: -4}" }
+					end,
+				},
+			},
 			-- <leader>f and :w both route here. If no formatter is configured
 			-- for the filetype, fall back to the LSP's own formatting.
 			format_on_save = {

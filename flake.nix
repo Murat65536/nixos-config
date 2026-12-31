@@ -24,6 +24,11 @@
       url = "github:oxcl/nix-flake-helium-browser";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    blood-nix = {
+      url = "github:grisetio/blood-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -36,12 +41,14 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      bloodshot = pkgs.callPackage ./packages/bloodshot.nix { };
       cyncLights = pkgs.callPackage ./packages/cync-lights { };
       lightpanda = pkgs.callPackage ./packages/lightpanda.nix { };
       revHardwareClient2 = pkgs.callPackage ./packages/rev-hardware-client-2.nix { };
     in
     {
       packages.${system} = {
+        bloodshot = bloodshot;
         cync-lights = cyncLights;
         lightpanda = lightpanda;
         rev-hardware-client-2 = revHardwareClient2;

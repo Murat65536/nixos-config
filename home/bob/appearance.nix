@@ -1,4 +1,4 @@
-# Icons and colors for GTK apps, btop, fastfetch, Obsidian and Helium.
+# Icons and colors for GTK apps, btop, fastfetch, Discord, Obsidian and Helium.
 { config, pkgs, ... }:
 
 let
@@ -32,6 +32,7 @@ in
     "btop/themes/catppuccin_mocha.theme".source = "${catppuccin}/btop/catppuccin_mocha.theme";
     "fastfetch/config.jsonc".source = link "fastfetch/config.jsonc";
     "fastfetch/logo.png".source = snowflake;
+    "equibop/themes/system24.theme.css".source = link "equibop/system24.theme.css";
   };
 
   # Turned on in Obsidian under Appearance > CSS snippets. Edits show after "Reload app without saving".

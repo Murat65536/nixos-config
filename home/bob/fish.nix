@@ -44,6 +44,17 @@
       interactiveShellInit = ''
         set -g fish_greeting
       '';
+      # Folder, git branch, and an arrow that turns red when a command fails.
+      functions.fish_prompt = ''
+        set -l arrow (test $status = 0; and echo cba6f7; or echo f38ba8)
+        set_color cba6f7
+        echo -n (prompt_pwd)
+        set_color 7f849c
+        fish_git_prompt ' %s'
+        set_color $arrow
+        echo -n ' ❯ '
+        set_color normal
+      '';
     };
 
     direnv = {

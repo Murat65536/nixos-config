@@ -29,24 +29,24 @@ typedef vector<vp> vvp;
 
 template <class T1, class T2>
 istream &operator>>(istream &in, pair<T1, T2> &p) {
-  return in >> p.F >> p.S;
+    return in >> p.F >> p.S;
 }
 template <class T1, class T2>
 ostream &operator<<(ostream &out, const pair<T1, T2> &p) {
-  return out << p.F << " " << p.S;
+    return out << p.F << " " << p.S;
 }
 
 template <class T> istream &operator>>(istream &in, vector<T> &a) {
-  for (T &i : a)
-    in >> i;
-  return in;
+    for (T &i : a)
+        in >> i;
+    return in;
 }
 template <class T> void print(const vector<T> &a, const string &s = " ") {
-  for (int i = 0; i < sz(a); i++)
-    cout << a[i] << (i == sz(a) - 1 ? "\n" : s);
+    for (int i = 0; i < sz(a); i++)
+        cout << a[i] << (i == sz(a) - 1 ? "\n" : s);
 }
 
 signed main() {
-  ios::sync_with_stdio(false);
-  cin.tie(NULL);
+    ios::sync_with_stdio(false);
+    cin.tie(NULL);
 }
